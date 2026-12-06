@@ -155,19 +155,6 @@
             color: #cbd5e1 !important;
         }
 
-        /* SINKRONISASI KARTU PARTNER DI TEMA GELAP */
-        html.theme-christmas #partnership-container-list .bg-white\/80,
-        html.theme-islamic #partnership-container-list .bg-white\/80 {
-            background-color: rgba(30, 41, 59, 0.9) !important;
-            border-color: rgba(148, 163, 184, 0.3) !important;
-            color: #f8fafc !important;
-        }
-
-        html.theme-christmas #partnership-container-list p,
-        html.theme-islamic #partnership-container-list p {
-            color: #cbd5e1 !important;
-        }
-
         html.theme-christmas #breadcrumb-bar,
         html.theme-islamic #breadcrumb-bar {
             color: #e2e8f0 !important;
@@ -591,7 +578,7 @@
                                     <p class="text-[11px] text-indigo-200">Bergabunglah ke server Discord untuk pengajuan wawancara & komunikasi tim.</p>
                                 </div>
                             </div>
-                            <a href="https://discord.gg/nqm7Gm28cQ" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                            <a href="https://discord.gg/skytechnology" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
                                 <i class="fa-brands fa-discord"></i> Join Discord
                             </a>
                         </div>
@@ -766,6 +753,28 @@
     <!-- ======================================================== -->
     <!-- MODALS SECTION                                           -->
     <!-- ======================================================== -->
+    
+    <!-- MODAL POPUP ROLE MANAGEMENT (KHUSUS HIGHSTAFF/ADMIN) -->
+    <div id="role-management-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeModal('role-management-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-bold text-base text-slate-900 font-display">Ubah Role User</h3>
+            <p class="text-xs text-slate-500">Ubah hak akses untuk <span id="target-role-username" class="font-bold text-blue-600"></span></p>
+            
+            <div class="space-y-2 pt-2">
+                <button onclick="applyNewRoleToTarget('Highstaff')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-crown"></i> Highstaff (Full Admin Access)
+                </button>
+                <button onclick="applyNewRoleToTarget('Staff')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-shield"></i> Staff (Hijau Indicator)
+                </button>
+                <button onclick="applyNewRoleToTarget('Member')" class="w-full py-2.5 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user"></i> Member (Pengguna Biasa)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="announcement-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
             <button onclick="closeModal('announcement-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
@@ -874,6 +883,7 @@
             if (!Array.isArray(window.announcementsList)) window.announcementsList = [];
             if (!Array.isArray(window.staffMembersList)) window.staffMembersList = [];
             if (!Array.isArray(window.partnershipsList)) window.partnershipsList = [];
+            if (typeof window.userRolesMap !== 'object') window.userRolesMap = {};
 
             // 1. Global Theme Listener (Synchronized across all users)
             onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
@@ -885,7 +895,24 @@
                 }
             }, (err) => console.error("Theme listener error:", err));
 
-            // 2. Chatbox Listener (Instant Chat Update across all devices)
+            // 2. Dynamic User Roles Listener
+            onSnapshot(publicColl('user_roles'), (snapshot) => {
+                const map = {};
+                snapshot.forEach(d => {
+                    map[d.id] = d.data().role;
+                });
+                window.userRolesMap = map;
+
+                // Sync current user role if updated remotely
+                if (window.currentUser && map[window.currentUser.username]) {
+                    window.currentUser.role = map[window.currentUser.username];
+                    if (typeof window.syncPermissionsUI === 'function') window.syncPermissionsUI();
+                }
+
+                if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
+            }, (err) => console.error("User roles listener error:", err));
+
+            // 3. Chatbox Listener (Instant Chat Update across all devices)
             onSnapshot(publicColl('chats'), (snapshot) => {
                 const chats = [];
                 snapshot.forEach(d => {
@@ -905,7 +932,7 @@
                 }
             }, (err) => console.error("Chat listener error:", err));
 
-            // 3. Official Announcements Listener
+            // 4. Official Announcements Listener
             onSnapshot(publicColl('announcements'), (snapshot) => {
                 const anns = [];
                 snapshot.forEach(d => {
@@ -918,7 +945,7 @@
                 }
             }, (err) => console.error("Announcements listener error:", err));
 
-            // 4. Staff Directory Listener
+            // 5. Staff Directory Listener
             onSnapshot(publicColl('staff'), (snapshot) => {
                 const staff = [];
                 snapshot.forEach(d => {
@@ -930,7 +957,7 @@
                 }
             }, (err) => console.error("Staff listener error:", err));
 
-            // 5. Recruitment Data Listener
+            // 6. Recruitment Data Listener
             onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
                 if (snapshot.exists()) {
                     window.recruitmentData = snapshot.data();
@@ -940,7 +967,7 @@
                 }
             }, (err) => console.error("Recruitment listener error:", err));
 
-            // 6. Partnerships Listener
+            // 7. Partnerships Listener
             onSnapshot(publicColl('partners'), (snapshot) => {
                 const partners = [];
                 snapshot.forEach(d => {
@@ -962,12 +989,20 @@
             } catch(e) { console.error("Error updating theme:", e); }
         };
 
+        window.updateUserRolePublic = async function(targetUsername, newRole) {
+            try {
+                await setDoc(publicDoc('user_roles', targetUsername), { role: newRole, updated_at: new Date().toISOString() }, { merge: true });
+            } catch(e) { console.error("Error updating user role:", e); }
+        };
+
         window.sendChatMessagePublic = async function(text) {
             const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
+            const senderRole = window.currentUser ? window.currentUser.role : 'Member';
             const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
 
             const newMsg = {
                 username: senderName,
+                role: senderRole,
                 avatar_url: senderAvatar,
                 message: text,
                 reactions: {},
@@ -1025,38 +1060,127 @@
         window.savePartnerPublic = async function(partnerObj) {
             try {
                 await addDoc(publicColl('partners'), partnerObj);
-            } catch(e) { 
-                console.error("Error adding partner to firestore:", e); 
-            }
-            // Fallback penyimpanan lokal agar data langsung muncul tanpa tertahan
-            const localPartners = JSON.parse(localStorage.getItem('sky_local_partners') || '[]');
-            const newPartner = { id: 'local_' + Date.now(), ...partnerObj };
-            localPartners.push(newPartner);
-            localStorage.setItem('sky_local_partners', JSON.stringify(localPartners));
-
-            // Gabungkan data dan render ulang
-            const merged = [...(window.partnershipsList || []), newPartner];
-            window.partnershipsList = merged;
-            if (typeof window.renderPartners === 'function') {
-                window.renderPartners();
-            }
+            } catch(e) { console.error("Error adding partner:", e); }
         };
 
         window.deletePartnerPublic = async function(id) {
             try {
-                if (!id.startsWith('local_')) {
-                    await deleteDoc(publicDoc('partners', id));
-                }
+                await deleteDoc(publicDoc('partners', id));
             } catch(e) { console.error("Error deleting partner:", e); }
+        };
 
-            // Hapus juga dari local fallback
-            let localPartners = JSON.parse(localStorage.getItem('sky_local_partners') || '[]');
-            localPartners = localPartners.filter(p => p.id !== id);
-            localStorage.setItem('sky_local_partners', JSON.stringify(localPartners));
+        // STARTUP INITIALIZATION
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initAuth();
+            setupRealtimeListeners();
+        });
+    </script>
 
-            window.partnershipsList = (window.partnershipsList || []).filter(p => p.id !== id);
-            if (typeof window.renderPartners === 'function') {
-                window.renderPartners();
+    <!-- CORE INTERACTION SCRIPT -->
+    <script>
+        window.currentUser = null;
+        window.partnerUploadedLogo = '';
+        window.hasUnreadChat = false;
+        window.currentActiveTab = 'home';
+        window.localChatHistory = [];
+        window.announcementsList = [];
+        window.staffMembersList = [];
+        window.partnershipsList = [];
+        window.userRolesMap = {};
+        window.selectedRoleTargetUser = null;
+        window.recruitmentData = { status: 'OPEN', notice: '', staff_requirements: [], customer_requirements: [] };
+
+        // TAP PARTICLES ANIMATION
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('button, input, select, textarea, a, .glass-bottom-bar, #floating-chatbox')) return;
+
+            const html = document.documentElement;
+            let symbols = [];
+
+            if (html.classList.contains('theme-christmas')) {
+                symbols = ['❄', '⭐', '✨', '🎄', '🎁', '❄️'];
+            } else if (html.classList.contains('theme-islamic')) {
+                symbols = ['🌙', '⭐', '✨', '🕌', '💫', '⭐️'];
+            } else if (html.classList.contains('theme-agustus')) {
+                symbols = ['🇮🇩', '🎈', '✨', '🔴', '⚪', '🇮🇩'];
+            }
+
+            if (symbols.length === 0) return;
+
+            const particleCount = Math.floor(Math.random() * 3) + 3;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'tap-particle';
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 50 + 20;
+                const dx = Math.cos(angle) * distance + 'px';
+                const dy = Math.sin(angle) * distance + 'px';
+                
+                particle.style.left = e.clientX + 'px';
+                particle.style.top = e.clientY + 'px';
+                particle.style.setProperty('--dx', dx);
+                particle.style.setProperty('--dy', dy);
+                particle.style.fontSize = (Math.random() * 8 + 14) + 'px';
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        });
+
+        window.EMOJI_CATEGORIES = {
+            pop: ['🔥', '❤️', '👍', '😂', '🎉', '🚀', '💯', '✨', '😍', '🙌', '🙏', '😊', '😎', '👏'],
+            face: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙'],
+            hand: ['👍', '👎', '👊', '✊', '🤛', '🤜', '🤞', '✌️', '🤟', '🤘', '👌', '🤌', '🤏', '👈', '👉', '👆', '👇', '☝️', '✋', '🤚'],
+            sym: ['🚀', '💻', '⚡', '🔥', '🎉', '⭐', '🌟', '💎', '🛡️', '⚙️', '📢', '💡', '🏆', '🎯', '📌', '🔔', '💬', '🌐', '📊', '🔒']
+        };
+
+        window.applyThemeUI = function(themeName) {
+            const html = document.documentElement;
+            html.className = '';
+            
+            const snowContainer = document.getElementById('snow-container');
+            const agustusContainer = document.getElementById('agustus-container');
+            const christmasDecor = document.getElementById('christmas-decor');
+            const islamicDecor = document.getElementById('islamic-decor');
+            const agustusDecor = document.getElementById('agustus-decor');
+            const themeIcon = document.getElementById('theme-icon-indicator');
+
+            if (snowContainer) snowContainer.innerHTML = '';
+            if (agustusContainer) agustusContainer.innerHTML = '';
+            if (christmasDecor) christmasDecor.classList.add('hidden');
+            if (islamicDecor) islamicDecor.classList.add('hidden');
+            if (agustusDecor) agustusDecor.classList.add('hidden');
+
+            if (themeName === 'christmas') {
+                html.classList.add('theme-christmas');
+                if (christmasDecor) christmasDecor.classList.remove('hidden');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-tree text-emerald-600 text-xs sm:text-sm';
+                createSnowflakes();
+            } else if (themeName === 'islamic') {
+                html.classList.add('theme-islamic');
+                if (islamicDecor) islamicDecor.classList.remove('hidden');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-amber-500 text-xs sm:text-sm';
+            } else if (themeName === 'agustus') {
+                html.classList.add('theme-agustus');
+                if (agustusDecor) agustusDecor.classList.remove('hidden');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-flag text-red-600 text-xs sm:text-sm';
+                createAgustusConfetti();
+            } else {
+                html.classList.add('theme-default');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-palette text-blue-600 text-xs sm:text-sm';
+            }
+
+            const menuPopup = document.getElementById('theme-menu-popup');
+            if (menuPopup) menuPopup.classList.add('hidden');
+        };
+
+        window.changeTheme = function(themeName, isGlobalChange = false) {
+            if (isGlobalChange && typeof window.changeThemeGlobal === 'function') {
+                window.changeThemeGlobal(themeName);
+            } else {
+                window.applyThemeUI(themeName);
             }
         };
 
@@ -1073,97 +1197,40 @@
                 flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
                 container.appendChild(flake);
             }
-            // 6. Partnerships Listener
-            onSnapshot(publicColl('partners'), (snapshot) => {
-                const partners = [];
-                snapshot.forEach(d => {
-                    partners.push({ id: d.id, ...d.data() });
-                });
+        }
 
-                // Gabungkan dengan data lokal fallback jika ada
-                const localPartners = JSON.parse(localStorage.getItem('sky_local_partners') || '[]');
-                const combined = [...partners];
-                localPartners.forEach(lp => {
-                    if (!combined.some(p => p.name === lp.name)) {
-                        combined.push(lp);
-                    }
-                });
-
-                window.partnershipsList = combined;
-                if (typeof window.renderPartners === 'function') {
-                    window.renderPartners();
-                }
-            }, (err) => {
-                console.error("Partners listener error:", err);
-                const localPartners = JSON.parse(localStorage.getItem('sky_local_partners') || '[]');
-                window.partnershipsList = localPartners;
-                if (typeof window.renderPartners === 'function') {
-                    window.renderPartners();
-                }
-            });
-        window.renderPartners = function() {
-            const container = document.getElementById('partnership-container-list');
+        function createAgustusConfetti() {
+            const container = document.getElementById('agustus-container');
             if (!container) return;
-
-            const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
-            const list = window.partnershipsList || [];
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs col-span-3">Belum ada partner yang terdaftar. Klik "+ Tambah Partner" untuk menambahkan.</div>';
-                return;
+            const items = ['🎈', '🇮🇩', '✨', '🔴', '⚪'];
+            for (let i = 0; i < 25; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'agustus-confetti';
+                confetti.innerText = items[Math.floor(Math.random() * items.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 4 + 5) + 's';
+                confetti.style.fontSize = (Math.random() * 14 + 12) + 'px';
+                container.appendChild(confetti);
             }
+        }
 
-            container.innerHTML = list.map(p => `
-                <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl flex flex-col justify-between shadow-sm transition hover:shadow-md">
-                    <div>
-                        <div class="flex items-center justify-between mb-2 gap-2">
-                            <div class="flex items-center gap-2">
-                                ${p.logo_url ? `<img src="${escapeHtml(p.logo_url)}" class="w-7 h-7 rounded-lg object-cover border border-slate-200" onerror="this.style.display='none'">` : ''}
-                                <span class="font-bold text-sm text-slate-900">${escapeHtml(p.name)}</span>
-                            </div>
-                            <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full shrink-0">${escapeHtml(p.category || 'Company')}</span>
-                        </div>
-                        <p class="text-xs text-slate-600 mb-3 leading-relaxed">${escapeHtml(p.description || 'Tidak ada deskripsi.')}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/50">
-                        ${p.link_url ? `<a href="${escapeHtml(p.link_url)}" target="_blank" class="text-xs font-bold text-blue-600 hover:text-blue-500 flex items-center gap-1">Kunjungi <i class="fa-solid fa-arrow-right text-[10px]"></i></a>` : '<span class="text-[11px] text-slate-400">No Link</span>'}
-                        ${isStaff ? `<button onclick="deletePartner('${p.id}')" class="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-        };
+        window.updateNavSlider = function(tabName) {
+            const slider = document.getElementById('nav-slider');
+            const activeBtn = document.getElementById(`nav-tab-${tabName}`);
+            const allBtns = document.querySelectorAll('.nav-pill-item');
 
-        window.handleSavePartner = function(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('part-name-input');
-            const catInput = document.getElementById('part-cat-input');
-            const descInput = document.getElementById('part-desc-input');
-            const logoInput = document.getElementById('part-logo-input');
-            const linkInput = document.getElementById('part-link-input');
+            if (!slider || !activeBtn) return;
 
-            const name = nameInput.value.trim();
-            const category = catInput.value;
-            const description = descInput.value.trim();
-            const logo_url = window.partnerUploadedLogo || logoInput.value.trim();
-            const link_url = linkInput.value.trim();
+            allBtns.forEach(btn => {
+                btn.classList.remove('text-white');
+                btn.classList.add('text-slate-600');
+            });
 
-            if (!name) return;
+            activeBtn.classList.remove('text-slate-600');
+            activeBtn.classList.add('text-white');
 
-            const partnerObj = { name, category, description, logo_url, link_url, created_at: new Date().toISOString() };
-
-            if (window.savePartnerPublic) {
-                window.savePartnerPublic(partnerObj);
-            }
-
-            // Reset form
-            nameInput.value = '';
-            descInput.value = '';
-            logoInput.value = '';
-            linkInput.value = '';
-            window.partnerUploadedLogo = '';
-
-            closeModal('manage-partner-modal');
-            showToast('Partner berhasil ditambahkan!', 'success');
+            slider.style.width = `${activeBtn.offsetWidth}px`;
+            slider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
         };
 
         window.switchAppTab = function(tab) {
@@ -1188,6 +1255,25 @@
             updateNavSlider(tab);
         };
 
+        window.syncPermissionsUI = function() {
+            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
+
+            const themeSel = document.getElementById('admin-theme-selector');
+            const addAnnBtn = document.getElementById('admin-add-ann-btn');
+            const addStaffBtn = document.getElementById('admin-add-staff-btn');
+            const editRecBtn = document.getElementById('admin-edit-rec-btn');
+            const addPartnerBtn = document.getElementById('admin-add-partner-btn');
+
+            if (themeSel) themeSel.classList.toggle('hidden', !isHighstaff);
+            if (addAnnBtn) addAnnBtn.classList.toggle('hidden', !isHighstaff);
+            if (addStaffBtn) addStaffBtn.classList.toggle('hidden', !isHighstaff);
+            if (editRecBtn) editRecBtn.classList.toggle('hidden', !isHighstaff);
+            if (addPartnerBtn) addPartnerBtn.classList.toggle('hidden', !isHighstaff);
+
+            renderAnnouncements();
+            renderStaff();
+        };
+
         window.enterMainPortal = function() {
             const loginPage = document.getElementById('login-session-page');
             const mainApp = document.getElementById('main-app-hub');
@@ -1197,19 +1283,7 @@
             if (mainApp) mainApp.classList.remove('hidden');
             if (chatBtn) chatBtn.classList.remove('hidden');
 
-            const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
-
-            const themeSel = document.getElementById('admin-theme-selector');
-            const addAnnBtn = document.getElementById('admin-add-ann-btn');
-            const addStaffBtn = document.getElementById('admin-add-staff-btn');
-            const editRecBtn = document.getElementById('admin-edit-rec-btn');
-            const addPartnerBtn = document.getElementById('admin-add-partner-btn');
-
-            if (themeSel) themeSel.classList.toggle('hidden', !isStaff);
-            if (addAnnBtn) addAnnBtn.classList.toggle('hidden', !isStaff);
-            if (addStaffBtn) addStaffBtn.classList.toggle('hidden', !isStaff);
-            if (editRecBtn) editRecBtn.classList.toggle('hidden', !isStaff);
-            if (addPartnerBtn) addPartnerBtn.classList.toggle('hidden', !isStaff);
+            syncPermissionsUI();
 
             renderChatMessages();
             renderAnnouncements();
@@ -1236,6 +1310,27 @@
             if (loginPage) loginPage.classList.remove('hidden');
 
             showToast('Anda telah keluar.', 'info');
+        };
+
+        // ROLE MANAGEMENT INTERACTION
+        window.openRoleManagementModal = function(targetUsername) {
+            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
+            if (!isHighstaff) return; // Hanya HR/Highstaff yang bisa membuka menu ini
+
+            window.selectedRoleTargetUser = targetUsername;
+            document.getElementById('target-role-username').innerText = targetUsername;
+            openModal('role-management-modal');
+        };
+
+        window.applyNewRoleToTarget = function(newRole) {
+            if (!window.selectedRoleTargetUser) return;
+
+            if (window.updateUserRolePublic) {
+                window.updateUserRolePublic(window.selectedRoleTargetUser, newRole);
+            }
+
+            closeModal('role-management-modal');
+            showToast(`Role ${window.selectedRoleTargetUser} diubah menjadi ${newRole}!`, 'success');
         };
 
         // CHATBOX & NOTIFICATION INDICATORS
@@ -1331,20 +1426,44 @@
                 return;
             }
 
+            const isHighstaffCurrentUser = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
+
             container.innerHTML = window.localChatHistory.map((msg) => {
+                // Fetch dynamic role from map or fallback to msg.role
+                const effectiveRole = window.userRolesMap[msg.username] || msg.role || 'Member';
+                
+                let nameStyle = 'text-blue-600 font-bold';
+                let roleBadge = '';
+
+                if (effectiveRole === 'Highstaff' || effectiveRole === 'HR') {
+                    nameStyle = 'text-amber-500 font-extrabold drop-shadow-sm';
+                    roleBadge = '<span class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.5 rounded font-bold ml-1 border border-amber-500/30">HIGHSTAFF</span>';
+                } else if (effectiveRole === 'Staff') {
+                    nameStyle = 'text-emerald-500 font-extrabold';
+                    roleBadge = '<span class="text-[9px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold ml-1 border border-emerald-500/30">STAFF</span>';
+                }
+
+                const canClickName = isHighstaffCurrentUser;
+                const clickAttr = canClickName ? `onclick="openRoleManagementModal('${escapeHtml(msg.username)}')" title="Klik untuk ubah role"` : '';
+                const hoverClass = canClickName ? 'hover:underline cursor-pointer' : '';
+
                 const rxHTML = Object.entries(msg.reactions || {}).map(([e, c]) => `<span class="px-1 bg-slate-100 rounded text-[10px]">${e} ${c}</span>`).join('');
+
                 return `
                     <div class="flex items-start gap-2 text-xs group">
                         <img src="${escapeHtml(msg.avatar_url || 'https://placehold.co/100/000090/ffffff?text=ST')}" class="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0">
                         <div class="bg-white/90 border border-slate-200 p-2 rounded-2xl shadow-sm flex-1">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-blue-600 text-[11px]">${escapeHtml(msg.username)}</span>
+                                <div class="flex items-center">
+                                    <span ${clickAttr} class="${nameStyle} ${hoverClass} text-[11px]">${escapeHtml(msg.username)}</span>
+                                    ${roleBadge}
+                                </div>
                                 <div class="opacity-0 group-hover:opacity-100 transition space-x-1">
                                     <button onclick="addReaction('${msg.id}', '❤️')" class="text-[10px]">❤️</button>
                                     <button onclick="addReaction('${msg.id}', '👍')" class="text-[10px]">👍</button>
                                 </div>
                             </div>
-                            <p class="text-slate-800 text-xs">${escapeHtml(msg.message)}</p>
+                            <p class="text-slate-800 text-xs mt-0.5">${escapeHtml(msg.message)}</p>
                             ${rxHTML ? `<div class="flex gap-1 mt-1">${rxHTML}</div>` : ''}
                         </div>
                     </div>
@@ -1370,7 +1489,7 @@
             const container = document.getElementById('announcements-container-list');
             if (!container) return;
 
-            const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
+            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
             const list = window.announcementsList || [];
 
             if (list.length === 0) {
@@ -1382,7 +1501,7 @@
                 <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl space-y-2 shadow-sm">
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-sm text-slate-900">${escapeHtml(ann.title)}</h4>
-                        ${isStaff ? `<button onclick="deleteAnnouncement('${ann.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
+                        ${isHighstaff ? `<button onclick="deleteAnnouncement('${ann.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(ann.content)}</p>
                 </div>
@@ -1400,7 +1519,7 @@
             const container = document.getElementById('staff-container-list');
             if (!container) return;
 
-            const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
+            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
             const list = window.staffMembersList || [];
 
             if (list.length === 0) {
@@ -1417,7 +1536,7 @@
                             <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full inline-block mt-0.5">${escapeHtml(s.role_title || 'Highstaff')}</span>
                         </div>
                     </div>
-                    ${isStaff ? `<button onclick="deleteStaff('${s.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    ${isHighstaff ? `<button onclick="deleteStaff('${s.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i></button>` : ''}
                 </div>
             `).join('');
         };
@@ -1449,6 +1568,57 @@
                     ? data.staff_requirements 
                     : ['Memiliki komitmen tinggi terhadap perusahaan.', 'Aktif berkomunikasi di Discord resmi SkyTechnology.', 'Sanggup bekerja sama secara tim dan menghormati sesama anggota.'];
                 staffList.innerHTML = reqs.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+            }
+        };
+
+        window.renderPartners = function() {
+            const container = document.getElementById('partnership-container-list');
+            if (!container) return;
+
+            const isStaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
+            const list = window.partnershipsList || [];
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs col-span-3">Belum ada data partnership.</div>';
+                return;
+            }
+
+            // Function to generate initials abbreviation from partnership name
+            const getInitials = (name) => {
+                if (!name) return 'P';
+                const words = name.trim().split(/\s+/);
+                if (words.length === 1) return words[0].substring(0, 2).toUpperCase();
+                return (words[0][0] + words[1][0]).toUpperCase();
+            };
+
+            container.innerHTML = list.map(p => {
+                const initials = getInitials(p.name);
+                const placeholderUrl = `https://placehold.co/100/000090/ffffff?text=${encodeURIComponent(initials)}`;
+                const logoSrc = p.logo_url && p.logo_url.trim() !== '' ? escapeHtml(p.logo_url) : placeholderUrl;
+
+                return `
+                    <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl flex flex-col justify-between space-y-3 shadow-sm hover:shadow-md transition">
+                        <div class="flex items-start gap-3">
+                            <img src="${logoSrc}" onerror="this.onerror=null; this.src='${placeholderUrl}';" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-900">
+                            <div class="min-w-0 flex-1">
+                                <h4 class="font-bold text-xs text-slate-900 truncate">${escapeHtml(p.name)}</h4>
+                                <span class="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full inline-block mt-0.5">${escapeHtml(p.category || 'Mitra')}</span>
+                                ${p.description ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                            ${p.link_url ? `<a href="${escapeHtml(p.link_url)}" target="_blank" class="text-blue-600 font-semibold hover:underline text-[11px] flex items-center gap-1"><i class="fa-solid fa-arrow-up-right-from-square"></i> Kunjungi Website</a>` : '<span></span>'}
+                            ${isStaff ? `<button onclick="deletePartner('${p.id}')" class="text-red-500 font-bold hover:underline text-[11px]"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.deletePartner = function(id) {
+            if (window.deletePartnerPublic) {
+                window.deletePartnerPublic(id);
+                showToast('Partner berhasil dihapus!', 'info');
             }
         };
 
@@ -1627,9 +1797,14 @@
                 return;
             }
 
+            // Sync with dynamic role map if exists
+            const userRole = (window.userRolesMap && window.userRolesMap[username]) 
+                ? window.userRolesMap[username] 
+                : (isAdmin ? 'Highstaff' : 'Member');
+
             const userObj = {
                 username: username,
-                role: isAdmin ? 'Highstaff' : 'Member',
+                role: userRole,
                 avatar_url: isAdmin 
                     ? 'https://www.upload.ee/image/19692241/STCOMPANYLOGO.png' 
                     : `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(username)}`
