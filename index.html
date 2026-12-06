@@ -578,7 +578,7 @@
                                     <p class="text-[11px] text-indigo-200">Bergabunglah ke server Discord untuk pengajuan wawancara & komunikasi tim.</p>
                                 </div>
                             </div>
-                            <a href="https://discord.gg/RH77wgjyGk" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                            <a href="https://discord.gg/skytechnology" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
                                 <i class="fa-brands fa-discord"></i> Join Discord
                             </a>
                         </div>
@@ -999,9 +999,13 @@
             const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
             const senderRole = window.currentUser ? window.currentUser.role : 'Member';
             
-            // JIKA AVATAR MERUPAKAN BASE64 PANJANG / MELEBIHI 500 CHARS, FALLBACK KE DICEBEAR SUPAYA TDK REJECT FIRESTORE (MAX 1MB LIMIT)
-            let senderAvatar = window.currentUser ? window.currentUser.avatar_url : '';
-            if (!senderAvatar || senderAvatar.length > 500) {
+            // Menggunakan avatar user (baik URL publik maupun Base64 hasil kompresi ringan)
+            let senderAvatar = window.currentUser && window.currentUser.avatar_url 
+                ? window.currentUser.avatar_url 
+                : 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
+
+            // Jaga-jaga jika masih ada data lama yang melebihi batas 500KB
+            if (senderAvatar.length > 500000) {
                 senderAvatar = 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
             }
 
@@ -1655,11 +1659,45 @@
             const file = e.target.files[0];
             if (!file) return;
 
+            // Kompresi foto secara otomatis agar ukuran ringan (<50KB) dan bisa disimpan ke Firestore & Chatbox
             const reader = new FileReader();
             reader.onload = function(evt) {
-                const base64 = evt.target.result;
-                document.getElementById('profile-page-avatar').src = base64;
-                if (window.currentUser) window.currentUser.avatar_url = base64;
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 150;
+                    const MAX_HEIGHT = 150;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Export gambar terkompresi
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+                    
+                    document.getElementById('profile-page-avatar').src = compressedBase64;
+                    if (window.currentUser) {
+                        window.currentUser.avatar_url = compressedBase64;
+                        localStorage.setItem('sky_remembered_user', JSON.stringify(window.currentUser));
+                    }
+                    showToast('Foto profil berhasil di-upload!', 'success');
+                };
+                img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         };
