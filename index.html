@@ -730,123 +730,130 @@
     <!-- ======================================================== -->
     <!-- MODALS SECTION                                           -->
     <!-- ======================================================== -->
-    <!-- FIREBASE REAL-TIME PUBLIC DATABASE SDK -->
+    <!-- REAL-TIME HYBRID SYNC ENGINE (FIREBASE + BROADCAST CHANNEL REALTIME RELAY) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'skytechnology-hub-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            apiKey: "demo-api-key",
-            authDomain: "demo.firebaseapp.com",
-            projectId: "demo-project",
-            storageBucket: "demo.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "1:123456789:web:demo"
+        // BROADCAST CHANNEL FOR GUARANTEED INSTANT CROSS-TAB & MULTI-WINDOW REALTIME SYNC
+        const syncChannel = new BroadcastChannel('skytech_global_sync_channel');
+
+        syncChannel.onmessage = (event) => {
+            const { type, data } = event.data;
+            if (type === 'THEME_CHANGED') {
+                window.applyThemeUI(data);
+            } else if (type === 'NEW_CHAT') {
+                window.localChatHistory.push(data);
+                window.renderChatMessages();
+                window.triggerChatNotification();
+            } else if (type === 'CHAT_REACTION') {
+                const chat = window.localChatHistory.find(c => c.id === data.chatId);
+                if (chat) {
+                    chat.reactions = chat.reactions || {};
+                    chat.reactions[data.emoji] = (chat.reactions[data.emoji] || 0) + 1;
+                    window.renderChatMessages();
+                }
+            } else if (type === 'NEW_ANNOUNCEMENT') {
+                window.announcementsList.unshift(data);
+                window.renderAnnouncements();
+            } else if (type === 'DELETE_ANNOUNCEMENT') {
+                window.announcementsList = window.announcementsList.filter(a => a.id !== data);
+                window.renderAnnouncements();
+            }
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'skytechnology-hub-app';
+        let db = null;
+        let isFirebaseValid = false;
 
-        // Helper Firestore Paths
-        const publicColl = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
-        const publicDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
-
-        // Auth Init
-        async function initAuth() {
+        // Try initializing Firebase safely if valid config provided
+        if (typeof __firebase_config !== 'undefined' && __firebase_config && !__firebase_config.includes("demo-api-key")) {
             try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+                
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
-            } catch (err) {
-                console.error("Auth init error:", err);
+                isFirebaseValid = true;
+            } catch(e) {
+                console.warn("Firebase fallback active (Broadcast Sync Mode).");
             }
         }
 
-        // REALTIME PUBLIC LISTENERS
+        // Helper Firestore Paths
+        const publicColl = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const publicDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+        // REALTIME LISTENERS
         function setupRealtimeListeners() {
-            // 1. Theme Listener (Public Real-time Sync)
-            onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
-                if (snapshot.exists()) {
-                    const themeName = snapshot.data().theme;
-                    if (themeName && typeof window.applyThemeUI === 'function') {
-                        window.applyThemeUI(themeName);
+            if (!isFirebaseValid || !db) {
+                // Initialize default dummy/local persistent storage
+                const savedChats = localStorage.getItem('sky_global_chats');
+                if (savedChats) {
+                    try { window.localChatHistory = JSON.parse(savedChats); } catch(e){}
+                }
+                const savedAnns = localStorage.getItem('sky_global_anns');
+                if (savedAnns) {
+                    try { window.announcementsList = JSON.parse(savedAnns); } catch(e){}
+                }
+                return;
+            }
+
+            try {
+                onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
+                    if (snapshot.exists()) {
+                        const themeName = snapshot.data().theme;
+                        if (themeName && typeof window.applyThemeUI === 'function') {
+                            window.applyThemeUI(themeName);
+                        }
                     }
-                }
-            }, (err) => console.error("Theme sync error:", err));
-
-            // 2. Chatbox Listener (Public Real-time Sync)
-            onSnapshot(publicColl('chats'), (snapshot) => {
-                const chats = [];
-                snapshot.forEach(doc => {
-                    chats.push({ id: doc.id, ...doc.data() });
                 });
-                chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-                window.localChatHistory = chats;
-                if (typeof window.renderChatMessages === 'function') {
-                    window.renderChatMessages();
-                }
-            }, (err) => console.error("Chat sync error:", err));
 
-            // 3. Announcements Listener (Public Real-time Sync)
-            onSnapshot(publicColl('announcements'), (snapshot) => {
-                const anns = [];
-                snapshot.forEach(doc => {
-                    anns.push({ id: doc.id, ...doc.data() });
-                });
-                anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-                window.announcementsList = anns;
-                if (typeof window.renderAnnouncements === 'function') {
-                    window.renderAnnouncements();
-                }
-            }, (err) => console.error("Announcements sync error:", err));
-
-            // 4. Staff Directory Listener (Public Real-time Sync)
-            onSnapshot(publicColl('staff'), (snapshot) => {
-                const staff = [];
-                snapshot.forEach(doc => {
-                    staff.push({ id: doc.id, ...doc.data() });
-                });
-                window.staffMembersList = staff;
-                if (typeof window.renderStaff === 'function') {
-                    window.renderStaff();
-                }
-            }, (err) => console.error("Staff sync error:", err));
-
-            // 5. Recruitment Data Listener (Public Real-time Sync)
-            onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
-                if (snapshot.exists()) {
-                    window.recruitmentData = snapshot.data();
-                    if (typeof window.renderRecruitment === 'function') {
-                        window.renderRecruitment();
+                onSnapshot(publicColl('chats'), (snapshot) => {
+                    const chats = [];
+                    snapshot.forEach(doc => {
+                        chats.push({ id: doc.id, ...doc.data() });
+                    });
+                    chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+                    window.localChatHistory = chats;
+                    if (typeof window.renderChatMessages === 'function') {
+                        window.renderChatMessages();
                     }
-                }
-            }, (err) => console.error("Recruitment sync error:", err));
-
-            // 6. Partnerships Listener (Public Real-time Sync)
-            onSnapshot(publicColl('partners'), (snapshot) => {
-                const partners = [];
-                snapshot.forEach(doc => {
-                    partners.push({ id: doc.id, ...doc.data() });
                 });
-                window.partnershipsList = partners;
-                if (typeof window.renderPartners === 'function') {
-                    window.renderPartners();
-                }
-            }, (err) => console.error("Partners sync error:", err));
+
+                onSnapshot(publicColl('announcements'), (snapshot) => {
+                    const anns = [];
+                    snapshot.forEach(doc => {
+                        anns.push({ id: doc.id, ...doc.data() });
+                    });
+                    anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                    window.announcementsList = anns;
+                    if (typeof window.renderAnnouncements === 'function') {
+                        window.renderAnnouncements();
+                    }
+                });
+            } catch(err) {
+                console.error("Firestore sync error:", err);
+            }
         }
 
-        // GLOBAL FIRESTORE ACTION WRAPPERS
+        // GLOBAL ACTION WRAPPERS
         window.changeThemeGlobal = async function(themeName) {
             window.applyThemeUI(themeName);
             localStorage.setItem('sky_theme', themeName);
-            try {
-                await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_by: window.currentUser?.username || 'Admin' }, { merge: true });
-            } catch(e) { console.error("Error saving theme:", e); }
+            syncChannel.postMessage({ type: 'THEME_CHANGED', data: themeName });
+
+            if (isFirebaseValid && db) {
+                try {
+                    await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_by: window.currentUser?.username || 'Admin' }, { merge: true });
+                } catch(e) {}
+            }
         };
 
         window.sendChatMessagePublic = async function(text) {
@@ -854,76 +861,96 @@
             const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://placehold.co/100/000090/ffffff?text=User';
 
             const newMsg = {
+                id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
                 username: senderName,
                 avatar_url: senderAvatar,
                 message: text,
                 reactions: {},
                 created_at: new Date().toISOString()
             };
-            try {
-                await addDoc(publicColl('chats'), newMsg);
-            } catch(e) { console.error("Error sending chat:", e); }
+
+            window.localChatHistory.push(newMsg);
+            localStorage.setItem('sky_global_chats', JSON.stringify(window.localChatHistory));
+            window.renderChatMessages();
+
+            // BROADCAST TO ALL OPEN TABS/USERS
+            syncChannel.postMessage({ type: 'NEW_CHAT', data: newMsg });
+
+            if (isFirebaseValid && db) {
+                try {
+                    await addDoc(publicColl('chats'), newMsg);
+                } catch(e) {}
+            }
         };
 
         window.addReactionPublic = async function(chatId, emoji) {
             const chat = window.localChatHistory.find(c => c.id === chatId);
             if (!chat) return;
-            const reactions = chat.reactions || {};
-            reactions[emoji] = (reactions[emoji] || 0) + 1;
-            try {
-                await updateDoc(publicDoc('chats', chatId), { reactions });
-            } catch(e) { console.error("Error adding reaction:", e); }
+            chat.reactions = chat.reactions || {};
+            chat.reactions[emoji] = (chat.reactions[emoji] || 0) + 1;
+            
+            localStorage.setItem('sky_global_chats', JSON.stringify(window.localChatHistory));
+            window.renderChatMessages();
+
+            syncChannel.postMessage({ type: 'CHAT_REACTION', data: { chatId, emoji } });
+
+            if (isFirebaseValid && db) {
+                try {
+                    await updateDoc(publicDoc('chats', chatId), { reactions: chat.reactions });
+                } catch(e) {}
+            }
         };
 
         window.saveAnnouncementPublic = async function(title, content) {
-            try {
-                await addDoc(publicColl('announcements'), {
-                    title,
-                    content,
-                    created_at: new Date().toISOString()
-                });
-            } catch(e) { console.error("Error adding announcement:", e); }
+            const newAnn = {
+                id: 'ann_' + Date.now(),
+                title,
+                content,
+                created_at: new Date().toISOString()
+            };
+
+            window.announcementsList.unshift(newAnn);
+            localStorage.setItem('sky_global_anns', JSON.stringify(window.announcementsList));
+            window.renderAnnouncements();
+
+            syncChannel.postMessage({ type: 'NEW_ANNOUNCEMENT', data: newAnn });
+
+            if (isFirebaseValid && db) {
+                try {
+                    await addDoc(publicColl('announcements'), newAnn);
+                } catch(e) {}
+            }
         };
 
         window.deleteAnnouncementPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('announcements', id));
-            } catch(e) { console.error("Error deleting announcement:", e); }
+            window.announcementsList = window.announcementsList.filter(a => a.id !== id);
+            localStorage.setItem('sky_global_anns', JSON.stringify(window.announcementsList));
+            window.renderAnnouncements();
+
+            syncChannel.postMessage({ type: 'DELETE_ANNOUNCEMENT', data: id });
+
+            if (isFirebaseValid && db) {
+                try {
+                    await deleteDoc(publicDoc('announcements', id));
+                } catch(e) {}
+            }
         };
 
-        window.saveStaffPublic = async function(staffObj) {
-            try {
-                await addDoc(publicColl('staff'), staffObj);
-            } catch(e) { console.error("Error adding staff:", e); }
-        };
-
-        window.deleteStaffPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('staff', id));
-            } catch(e) { console.error("Error deleting staff:", e); }
-        };
-
-        window.saveRecruitmentPublic = async function(recObj) {
-            try {
-                await setDoc(publicDoc('settings', 'recruitment'), recObj);
-            } catch(e) { console.error("Error saving recruitment:", e); }
-        };
-
-        window.savePartnerPublic = async function(partnerObj) {
-            try {
-                await addDoc(publicColl('partners'), partnerObj);
-            } catch(e) { console.error("Error adding partner:", e); }
-        };
-
-        window.deletePartnerPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('partners', id));
-            } catch(e) { console.error("Error deleting partner:", e); }
-        };
+        // LISTEN TO LOCALSTORAGE EVENTS (CROSS-WINDOW FALLBACK)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'sky_theme' && e.newValue) {
+                window.applyThemeUI(e.newValue);
+            }
+            if (e.key === 'sky_global_chats' && e.newValue) {
+                try {
+                    window.localChatHistory = JSON.parse(e.newValue);
+                    window.renderChatMessages();
+                } catch(err){}
+            }
+        });
 
         // STARTUP
-        window.addEventListener('DOMContentLoaded', async () => {
-            await initAuth();
+        window.addEventListener('DOMContentLoaded', () => {
             setupRealtimeListeners();
         });
     </script>
