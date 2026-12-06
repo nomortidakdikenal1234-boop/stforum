@@ -142,6 +142,19 @@
             color: #f8fafc !important;
         }
 
+        /* FIX CONTRAST UNTUK NOTICE BOX & RECRUITMENT BOX DI TEMA GELAP */
+        html.theme-christmas #rec-notice-box,
+        html.theme-islamic #rec-notice-box {
+            background-color: rgba(30, 58, 138, 0.5) !important;
+            border-color: rgba(96, 165, 250, 0.4) !important;
+            color: #e0f2fe !important;
+        }
+
+        html.theme-christmas #rec-staff-list,
+        html.theme-islamic #rec-staff-list {
+            color: #cbd5e1 !important;
+        }
+
         html.theme-christmas #breadcrumb-bar,
         html.theme-islamic #breadcrumb-bar {
             color: #e2e8f0 !important;
@@ -534,7 +547,7 @@
                                 <i class="fa-solid fa-user-plus text-blue-600"></i>
                                 <span>Recruitment Information</span>
                             </h3>
-                            <p class="text-xs text-slate-500">Pendaftaran Highstaff & Customer.</p>
+                            <p class="text-xs text-slate-500">Pendaftaran & Informasi Komunitas SkyTechnology.</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <button id="admin-edit-rec-btn" onclick="openEditRecruitmentModal()" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-2xl shadow cursor-pointer">
@@ -549,11 +562,25 @@
                     <div class="space-y-4 text-xs">
                         <div id="rec-notice-box" class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-2xl text-blue-900 font-medium"></div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="p-4 bg-white/60 border border-slate-200/60 rounded-2xl space-y-2">
-                                <h4 class="font-bold text-slate-900">Syarat menjadi bagian dari SkyTechnology Company</h4>
-                                <ul id="rec-staff-list" class="list-disc list-inside space-y-1 text-slate-600"></ul>
+                        <div class="p-5 bg-white/60 border border-slate-200/60 rounded-2xl space-y-3">
+                            <h4 class="font-bold text-sm text-slate-900">Syarat menjadi bagian dari SkyTechnology Company</h4>
+                            <ul id="rec-staff-list" class="list-disc list-inside space-y-1.5 text-slate-600 leading-relaxed"></ul>
+                        </div>
+
+                        <!-- LINK DISCORD COMPANY BUTTON -->
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-indigo-950/40 border border-indigo-500/30 rounded-2xl text-white">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-brands fa-discord"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-xs">Discord Resmi SkyTechnology Company</h5>
+                                    <p class="text-[11px] text-indigo-200">Bergabunglah ke server Discord untuk pengajuan wawancara & komunikasi tim.</p>
+                                </div>
                             </div>
+                            <a href="https://discord.gg/skytechnology" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                <i class="fa-brands fa-discord"></i> Join Discord
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -762,7 +789,7 @@
                     <option value="CLOSED">RECRUITMENT CLOSED</option>
                 </select>
                 <textarea id="rec-notice-input" placeholder="Pemberitahuan Umum" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <textarea id="rec-staff-reqs-input" placeholder="Syarat menjadi bagian dari SkyTechnology Company (1 per baris)" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <textarea id="rec-staff-reqs-input" placeholder="Syarat menjadi bagian dari SkyTechnology Company (1 per baris)" rows="4" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
                 <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Rekrutmen</button>
             </form>
         </div>
@@ -1423,55 +1450,22 @@
             const badge = document.getElementById('rec-status-badge');
             const noticeBox = document.getElementById('rec-notice-box');
             const staffList = document.getElementById('rec-staff-list');
-            const custList = document.getElementById('rec-customer-list');
 
             const data = window.recruitmentData || {};
 
             if (badge) {
                 badge.innerText = data.status || 'OPEN';
                 badge.className = data.status === 'OPEN' 
-                    ? 'px-3 py-1 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full'
-                    : 'px-3 py-1 bg-red-100 text-red-700 font-bold text-xs rounded-full';
+                    ? 'px-3 py-1 bg-emerald-500/20 text-emerald-300 font-bold text-xs rounded-full border border-emerald-500/40'
+                    : 'px-3 py-1 bg-red-500/20 text-red-300 font-bold text-xs rounded-full border border-red-500/40';
             }
 
             if (noticeBox) noticeBox.innerText = data.notice || 'Belum ada pemberitahuan rekrutmen.';
-            if (staffList) staffList.innerHTML = (data.staff_requirements || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
-            if (custList) custList.innerHTML = (data.customer_requirements || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
-        };
-
-        window.renderPartners = function() {
-            const container = document.getElementById('partnership-container-list');
-            if (!container) return;
-
-            const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
-            const list = window.partnershipsList || [];
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs col-span-3">Belum ada partner.</div>';
-                return;
-            }
-
-            container.innerHTML = list.map(p => `
-                <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl flex flex-col justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-sm text-slate-900">${escapeHtml(p.name)}</span>
-                            <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full">${escapeHtml(p.category || 'Company')}</span>
-                        </div>
-                        <p class="text-xs text-slate-600 mb-3">${escapeHtml(p.description)}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                        ${p.link_url ? `<a href="${escapeHtml(p.link_url)}" target="_blank" class="text-xs font-bold text-blue-600 hover:underline">Kunjungi →</a>` : '<span></span>'}
-                        ${isStaff ? `<button onclick="deletePartner('${p.id}')" class="text-red-500 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        window.deletePartner = function(id) {
-            if (window.deletePartnerPublic) {
-                window.deletePartnerPublic(id);
-                showToast('Partner berhasil dihapus!', 'info');
+            if (staffList) {
+                const reqs = data.staff_requirements && data.staff_requirements.length > 0 
+                    ? data.staff_requirements 
+                    : ['Memiliki komitmen tinggi terhadap perusahaan.', 'Aktif berkomunikasi di Discord resmi SkyTechnology.', 'Sanggup bekerja sama secara tim dan menghormati sesama anggota.'];
+                staffList.innerHTML = reqs.map(r => `<li>${escapeHtml(r)}</li>`).join('');
             }
         };
 
@@ -1551,7 +1545,6 @@
             document.getElementById('rec-status-input').value = window.recruitmentData.status || 'OPEN';
             document.getElementById('rec-notice-input').value = window.recruitmentData.notice || '';
             document.getElementById('rec-staff-reqs-input').value = (window.recruitmentData.staff_requirements || []).join('\n');
-            document.getElementById('rec-cust-reqs-input').value = (window.recruitmentData.customer_requirements || []).join('\n');
             openModal('edit-rec-modal');
         };
 
@@ -1560,10 +1553,9 @@
             const status = document.getElementById('rec-status-input').value;
             const notice = document.getElementById('rec-notice-input').value.trim();
             const staffReqs = document.getElementById('rec-staff-reqs-input').value.split('\n').filter(l => l.trim());
-            const custReqs = document.getElementById('rec-cust-reqs-input').value.split('\n').filter(l => l.trim());
 
             if (window.saveRecruitmentPublic) {
-                window.saveRecruitmentPublic({ status, notice, staff_requirements: staffReqs, customer_requirements: custReqs });
+                window.saveRecruitmentPublic({ status, notice, staff_requirements: staffReqs });
             }
             closeModal('edit-rec-modal');
             showToast('Informasi Rekrutmen diperbarui secara publik!', 'success');
