@@ -586,7 +586,7 @@
 
         <!-- FLOATING BOTTOM NAVIGATION BAR (DOCK STYLE) -->
         <div class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 px-2 sm:px-4 w-full max-w-xl">
-            <div class="glass-bottom-bar rounded-full p-1.5 sm:p-2 flex items-center justify-between relative shadow-2xl overflow-hidden">
+            <div class="glass-bottom-bar rounded-full p-1.5 sm:p-2 flex items-center justify-between relative shadow-2xl">
                 <div id="nav-slider" class="absolute top-1.5 bottom-1.5 rounded-full z-0" style="width: 50px; transform: translateX(0px);"></div>
 
                 <button id="nav-tab-home" onclick="switchAppTab('home')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-white font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
@@ -614,9 +614,9 @@
                     <span class="text-[9px] sm:text-xs">Profil</span>
                 </button>
 
-                <!-- ADMIN ONLY THEME BUTTON (FIXED CLICKABLE DROPDOWN) -->
-                <div id="admin-theme-selector" class="hidden relative z-50 ml-0.5 sm:ml-1 pl-1 border-l border-slate-300/40">
-                    <button type="button" onclick="toggleThemeMenu()" title="Theme (Admin Only)" class="w-8 h-8 sm:w-9 sm:h-9 bg-white/90 hover:bg-white text-slate-700 rounded-full transition cursor-pointer shadow-md border border-white/80 flex items-center justify-center shrink-0">
+                <!-- THEME SELECTOR BUTTON & DROPDOWN (ALWAYS ACCESSIBLE & FIX CLICK) -->
+                <div id="admin-theme-selector" class="relative z-50 ml-0.5 sm:ml-1 pl-1 border-l border-slate-300/40">
+                    <button type="button" onclick="toggleThemeMenu(event)" title="Pilih Tema Tampilan" class="w-8 h-8 sm:w-9 sm:h-9 bg-white/90 hover:bg-white text-slate-700 rounded-full transition cursor-pointer shadow-md border border-white/80 flex items-center justify-center shrink-0">
                         <i id="theme-icon-indicator" class="fa-solid fa-palette text-blue-600 text-xs sm:text-sm"></i>
                     </button>
                     <div id="theme-menu-popup" class="hidden absolute bottom-14 right-0 w-44 sm:w-48 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 text-xs space-y-1">
@@ -759,6 +759,7 @@
         window.currentUser = null;
         window.partnerUploadedLogo = '';
         window.hasUnreadChat = false;
+        window.currentActiveTab = 'home';
 
         // TAP/CLICK SCREEN EFFECT BASED ON ACTIVE THEME
         document.addEventListener('click', function(e) {
@@ -892,20 +893,20 @@
             if (themeName === 'christmas') {
                 html.classList.add('theme-christmas');
                 if (christmasDecor) christmasDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-tree text-emerald-600';
+                if (themeIcon) themeIcon.className = 'fa-solid fa-tree text-emerald-600 text-xs sm:text-sm';
                 createSnowflakes();
             } else if (themeName === 'islamic') {
                 html.classList.add('theme-islamic');
                 if (islamicDecor) islamicDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-amber-500';
+                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-amber-500 text-xs sm:text-sm';
             } else if (themeName === 'agustus') {
                 html.classList.add('theme-agustus');
                 if (agustusDecor) agustusDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-flag text-red-600';
+                if (themeIcon) themeIcon.className = 'fa-solid fa-flag text-red-600 text-xs sm:text-sm';
                 createAgustusConfetti();
             } else {
                 html.classList.add('theme-default');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-palette text-blue-600';
+                if (themeIcon) themeIcon.className = 'fa-solid fa-palette text-blue-600 text-xs sm:text-sm';
             }
 
             localStorage.setItem('sky_theme', themeName);
@@ -963,6 +964,7 @@
         };
 
         window.switchAppTab = function(tab) {
+            window.currentActiveTab = tab;
             const sections = ['home', 'announcements', 'staff', 'recruitment', 'partnership', 'profile'];
             sections.forEach(s => {
                 const sec = document.getElementById(`view-section-${s}`);
@@ -994,13 +996,11 @@
 
             const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
 
-            const themeSel = document.getElementById('admin-theme-selector');
             const addAnnBtn = document.getElementById('admin-add-ann-btn');
             const addStaffBtn = document.getElementById('admin-add-staff-btn');
             const editRecBtn = document.getElementById('admin-edit-rec-btn');
             const addPartnerBtn = document.getElementById('admin-add-partner-btn');
 
-            if (themeSel) themeSel.classList.toggle('hidden', !isStaff);
             if (addAnnBtn) addAnnBtn.classList.toggle('hidden', !isStaff);
             if (addStaffBtn) addStaffBtn.classList.toggle('hidden', !isStaff);
             if (editRecBtn) editRecBtn.classList.toggle('hidden', !isStaff);
@@ -1104,7 +1104,8 @@
             `).join('');
         };
 
-        window.toggleThemeMenu = function() {
+        window.toggleThemeMenu = function(e) {
+            if (e) e.stopPropagation();
             const popup = document.getElementById('theme-menu-popup');
             if (popup) {
                 popup.classList.toggle('hidden');
@@ -1432,6 +1433,12 @@
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3500);
         }
+
+        window.addEventListener('resize', () => {
+            if (window.currentActiveTab) {
+                updateNavSlider(window.currentActiveTab);
+            }
+        });
 
         document.addEventListener("DOMContentLoaded", () => {
             const currentYear = new Date().getFullYear();
