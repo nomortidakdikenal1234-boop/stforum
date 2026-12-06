@@ -578,7 +578,7 @@
                                     <p class="text-[11px] text-indigo-200">Bergabunglah ke server Discord untuk pengajuan wawancara & komunikasi tim.</p>
                                 </div>
                             </div>
-                            <a href="https://discord.gg/BbAJVhrEEe" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                            <a href="https://discord.gg/skytechnology" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
                                 <i class="fa-brands fa-discord"></i> Join Discord
                             </a>
                         </div>
@@ -998,7 +998,12 @@
         window.sendChatMessagePublic = async function(text) {
             const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
             const senderRole = window.currentUser ? window.currentUser.role : 'Member';
-            const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
+            
+            // JIKA AVATAR MERUPAKAN BASE64 PANJANG / MELEBIHI 500 CHARS, FALLBACK KE DICEBEAR SUPAYA TDK REJECT FIRESTORE (MAX 1MB LIMIT)
+            let senderAvatar = window.currentUser ? window.currentUser.avatar_url : '';
+            if (!senderAvatar || senderAvatar.length > 500) {
+                senderAvatar = 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
+            }
 
             const newMsg = {
                 id: 'temp-' + Date.now(),
@@ -1010,7 +1015,7 @@
                 created_at: new Date().toISOString()
             };
 
-            // OPTIMISTIC UPDATE (Langsung tampilkan di UI pengirim tanpa menunggu network)
+            // OPTIMISTIC UPDATE (Langsung tampilkan di UI pengirim)
             if (!Array.isArray(window.localChatHistory)) window.localChatHistory = [];
             window.localChatHistory.push(newMsg);
             if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
