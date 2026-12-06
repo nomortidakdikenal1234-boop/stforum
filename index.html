@@ -684,120 +684,188 @@
 
     </div>
 
-    <!-- FLOATING CHATBOX WIDGET (HIDDEN UNTIL LOGIN) -->
-    <div id="floating-chatbox" class="fixed bottom-24 sm:bottom-28 right-2 sm:right-4 z-40 w-[calc(100vw-1rem)] sm:w-96 max-w-sm glass-panel rounded-3xl shadow-2xl transition-all duration-300 hidden">
-        <div class="p-3 border-b border-slate-200/60 flex items-center justify-between bg-blue-600 text-white rounded-t-3xl">
-            <div class="flex items-center gap-2 font-bold text-xs">
-                <i class="fa-solid fa-comments"></i>
-                <span class="no-adapt">Chatbox Komunitas</span>
-            </div>
-            <div class="flex items-center gap-1">
-                <button onclick="toggleChatExpand()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i id="chat-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
-                <button onclick="toggleChatbox()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
+    <!-- FIREBASE REAL-TIME PUBLIC DATABASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        <div id="chat-widget-body" class="p-3 space-y-3">
-            <div id="chat-messages-container" class="h-56 overflow-y-auto space-y-2 custom-scrollbar pr-1"></div>
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'skytechnology-hub-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "demo-api-key",
+            authDomain: "demo.firebaseapp.com",
+            projectId: "demo-project",
+            storageBucket: "demo.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:demo"
+        };
 
-            <!-- EXPANDED CATEGORIZED EMOJI PICKER POPUP -->
-            <div id="chat-emoji-picker" class="hidden p-3 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2">
-                <div class="flex border-b border-slate-100 pb-1 text-[11px] font-bold gap-2 text-slate-500">
-                    <span onclick="switchEmojiTab('pop')" class="cursor-pointer hover:text-blue-600">Populer</span>
-                    <span onclick="switchEmojiTab('face')" class="cursor-pointer hover:text-blue-600">Wajah</span>
-                    <span onclick="switchEmojiTab('hand')" class="cursor-pointer hover:text-blue-600">Tangan</span>
-                    <span onclick="switchEmojiTab('sym')" class="cursor-pointer hover:text-blue-600">Simbol</span>
-                </div>
-                <div id="emoji-grid-box" class="grid grid-cols-7 gap-1 text-center text-base max-h-32 overflow-y-auto custom-scrollbar"></div>
-            </div>
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-            <div class="flex items-center gap-2 pt-1 border-t border-slate-200/60">
-                <button onclick="toggleEmojiPicker()" class="p-2 text-slate-500 hover:text-blue-600 text-xs"><i class="fa-regular fa-face-smile"></i></button>
-                <input type="text" id="chat-input-text" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChatMessage()" class="flex-1 min-w-0 bg-white/80 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none">
-                <button onclick="sendChatMessage()" class="px-3 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0">Kirim</button>
-            </div>
-        </div>
-    </div>
+        // Helper Firestore Paths
+        const publicColl = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const publicDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
 
-    <!-- TOGGLE CHATBOX FLOATING BUTTON WITH RED BADGE (HIDDEN UNTIL LOGIN) -->
-    <button onclick="toggleChatbox()" id="chat-trigger-btn" class="fixed bottom-16 sm:bottom-20 right-3 sm:right-4 z-30 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transition transform hover:scale-110 hidden">
-        <i class="fa-solid fa-comments text-base sm:text-lg"></i>
-        <!-- RED DOT NOTIFICATION INDICATOR -->
-        <span id="chat-red-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-ping"></span>
-        <span id="chat-red-dot" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></span>
-    </button>
+        // Auth Init
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth init error:", err);
+            }
+        }
 
-    <!-- ======================================================== -->
-    <!-- MODALS SECTION                                           -->
-    <!-- ======================================================== -->
-    
-    <div id="announcement-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('announcement-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Buat Pengumuman</h3>
-            <form onsubmit="handleSaveAnnouncement(event)" class="space-y-3">
-                <input type="text" id="ann-title-input" placeholder="Judul Pengumuman" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <textarea id="ann-content-input" placeholder="Isi Pengumuman" rows="4" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Publikasikan</button>
-            </form>
-        </div>
-    </div>
+        // REALTIME PUBLIC LISTENERS
+        function setupRealtimeListeners() {
+            // 1. Theme Listener (Public Sync)
+            onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
+                if (snapshot.exists()) {
+                    const themeName = snapshot.data().theme;
+                    if (themeName) window.applyThemeUI(themeName);
+                }
+            }, (err) => console.error("Theme sync error:", err));
 
-    <div id="manage-staff-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('manage-staff-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Highstaff</h3>
-            <form onsubmit="handleSaveStaff(event)" class="space-y-3">
-                <input type="text" id="staff-name-input" placeholder="Nama Lengkap / Username" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <input type="text" id="staff-role-input" value="Highstaff" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-blue-700">
-                <input type="text" id="staff-desc-input" placeholder="Deskripsi Singkat" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <input type="text" id="staff-avatar-input" placeholder="URL Foto Profil" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Highstaff</button>
-            </form>
-        </div>
-    </div>
+            // 2. Chatbox Listener (Public Sync)
+            onSnapshot(publicColl('chats'), (snapshot) => {
+                const chats = [];
+                snapshot.forEach(doc => {
+                    chats.push({ id: doc.id, ...doc.data() });
+                });
+                chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+                window.localChatHistory = chats;
+                window.renderChatMessages();
+            }, (err) => console.error("Chat sync error:", err));
 
-    <div id="edit-rec-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('edit-rec-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Edit Informasi Rekrutmen</h3>
-            <form onsubmit="handleSaveRecruitment(event)" class="space-y-3">
-                <select id="rec-status-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                    <option value="OPEN">RECRUITMENT OPEN</option>
-                    <option value="CLOSED">RECRUITMENT CLOSED</option>
-                </select>
-                <textarea id="rec-notice-input" placeholder="Pemberitahuan Umum" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <textarea id="rec-staff-reqs-input" placeholder="Syarat Highstaff (1 per baris)" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <textarea id="rec-cust-reqs-input" placeholder="Syarat Customer (1 per baris)" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Rekrutmen</button>
-            </form>
-        </div>
-    </div>
+            // 3. Announcements Listener (Public Sync)
+            onSnapshot(publicColl('announcements'), (snapshot) => {
+                const anns = [];
+                snapshot.forEach(doc => {
+                    anns.push({ id: doc.id, ...doc.data() });
+                });
+                anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                window.announcementsList = anns;
+                window.renderAnnouncements();
+            }, (err) => console.error("Announcements sync error:", err));
 
-    <div id="manage-partner-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('manage-partner-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Partner</h3>
-            <form onsubmit="handleSavePartner(event)" class="space-y-3">
-                <input type="text" id="part-name-input" placeholder="Nama Partner / Brand" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <select id="part-cat-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                    <option value="Community">Community</option>
-                    <option value="Company">Company</option>
-                    <option value="FnG">FnG</option>
-                    <option value="Shop">Shop</option>
-                    <option value="Farm">Farm</option>
-                </select>
-                <textarea id="part-desc-input" placeholder="Deskripsi Singkat" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Logo Partner (Upload/URL)</label>
-                    <input type="file" id="part-logo-file" accept="image/*" onchange="handlePartnerLogoUpload(event)" class="w-full text-xs text-slate-500 mb-1">
-                    <input type="text" id="part-logo-input" placeholder="Atau Paste URL Logo" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                </div>
-                <input type="text" id="part-link-input" placeholder="URL Website Partner" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Partner</button>
-            </form>
-        </div>
-    </div>
+            // 4. Staff Directory Listener (Public Sync)
+            onSnapshot(publicColl('staff'), (snapshot) => {
+                const staff = [];
+                snapshot.forEach(doc => {
+                    staff.push({ id: doc.id, ...doc.data() });
+                });
+                window.staffMembersList = staff;
+                window.renderStaff();
+            }, (err) => console.error("Staff sync error:", err));
+
+            // 5. Recruitment Data Listener (Public Sync)
+            onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
+                if (snapshot.exists()) {
+                    window.recruitmentData = snapshot.data();
+                    window.renderRecruitment();
+                }
+            }, (err) => console.error("Recruitment sync error:", err));
+
+            // 6. Partnerships Listener (Public Sync)
+            onSnapshot(publicColl('partners'), (snapshot) => {
+                const partners = [];
+                snapshot.forEach(doc => {
+                    partners.push({ id: doc.id, ...doc.data() });
+                });
+                window.partnershipsList = partners;
+                window.renderPartners();
+            }, (err) => console.error("Partners sync error:", err));
+        }
+
+        // GLOBAL FIRESTORE ACTION WRAPPERS
+        window.changeThemeGlobal = async function(themeName) {
+            window.applyThemeUI(themeName);
+            try {
+                await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_by: window.currentUser?.username || 'Admin' }, { merge: true });
+            } catch(e) { console.error("Error saving theme:", e); }
+        };
+
+        window.sendChatMessagePublic = async function(text) {
+            if (!auth.currentUser) return;
+            const newMsg = {
+                username: window.currentUser.username,
+                avatar_url: window.currentUser.avatar_url,
+                message: text,
+                reactions: {},
+                created_at: new Date().toISOString()
+            };
+            try {
+                await addDoc(publicColl('chats'), newMsg);
+            } catch(e) { console.error("Error sending chat:", e); }
+        };
+
+        window.addReactionPublic = async function(chatId, emoji) {
+            const chat = window.localChatHistory.find(c => c.id === chatId);
+            if (!chat) return;
+            const reactions = chat.reactions || {};
+            reactions[emoji] = (reactions[emoji] || 0) + 1;
+            try {
+                await updateDoc(publicDoc('chats', chatId), { reactions });
+            } catch(e) { console.error("Error adding reaction:", e); }
+        };
+
+        window.saveAnnouncementPublic = async function(title, content) {
+            try {
+                await addDoc(publicColl('announcements'), {
+                    title,
+                    content,
+                    created_at: new Date().toISOString()
+                });
+            } catch(e) { console.error("Error adding announcement:", e); }
+        };
+
+        window.deleteAnnouncementPublic = async function(id) {
+            try {
+                await deleteDoc(publicDoc('announcements', id));
+            } catch(e) { console.error("Error deleting announcement:", e); }
+        };
+
+        window.saveStaffPublic = async function(staffObj) {
+            try {
+                await addDoc(publicColl('staff'), staffObj);
+            } catch(e) { console.error("Error adding staff:", e); }
+        };
+
+        window.deleteStaffPublic = async function(id) {
+            try {
+                await deleteDoc(publicDoc('staff', id));
+            } catch(e) { console.error("Error deleting staff:", e); }
+        };
+
+        window.saveRecruitmentPublic = async function(recObj) {
+            try {
+                await setDoc(publicDoc('settings', 'recruitment'), recObj);
+            } catch(e) { console.error("Error saving recruitment:", e); }
+        };
+
+        window.savePartnerPublic = async function(partnerObj) {
+            try {
+                await addDoc(publicColl('partners'), partnerObj);
+            } catch(e) { console.error("Error adding partner:", e); }
+        };
+
+        window.deletePartnerPublic = async function(id) {
+            try {
+                await deleteDoc(publicDoc('partners', id));
+            } catch(e) { console.error("Error deleting partner:", e); }
+        };
+
+        // STARTUP
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initAuth();
+            setupRealtimeListeners();
+        });
+    </script>
 
     <!-- CORE INTERACTION SCRIPT -->
     <script>
@@ -805,8 +873,13 @@
         window.partnerUploadedLogo = '';
         window.hasUnreadChat = false;
         window.currentActiveTab = 'home';
+        window.localChatHistory = [];
+        window.announcementsList = [];
+        window.staffMembersList = [];
+        window.partnershipsList = [];
+        window.recruitmentData = { status: 'OPEN', notice: '', staff_requirements: [], customer_requirements: [] };
 
-        // TAP/CLICK SCREEN EFFECT BASED ON ACTIVE THEME
+        // TAP PARTICLES ANIMATION
         document.addEventListener('click', function(e) {
             if (e.target.closest('button, input, select, textarea, a, .glass-bottom-bar, #floating-chatbox')) return;
 
@@ -845,72 +918,6 @@
             }
         });
 
-        // INITIALIZE DEFAULT DATA STORES TO PREVENT UNDEFINED MAP ERRORS
-        window.localChatHistory = [];
-        try {
-            const savedChat = localStorage.getItem('sky_chat_history');
-            if (savedChat) window.localChatHistory = JSON.parse(savedChat);
-        } catch (e) { window.localChatHistory = []; }
-
-        window.announcementsList = [
-            {
-                id: 'ann_1',
-                title: 'Selamat Datang di Official Hub SkyTechnology Company',
-                content: 'Platform resmi komunikasi, informasi rekrutmen Highstaff, serta pendaftaran mitra resmi SkyTechnology Company.',
-                created_at: new Date().toISOString()
-            }
-        ];
-        try {
-            const savedAnn = localStorage.getItem('sky_ann_list');
-            if (savedAnn) window.announcementsList = JSON.parse(savedAnn);
-        } catch (e) {}
-
-        window.staffMembersList = [
-            {
-                id: 'st_1',
-                name: 'Frederick Jhonatan',
-                role_title: 'Highstaff',
-                description: 'System Controller & Administrator',
-                avatar_url: 'https://www.upload.ee/image/19692241/STCOMPANYLOGO.png'
-            }
-        ];
-        try {
-            const savedStaff = localStorage.getItem('sky_staff_list');
-            if (savedStaff) window.staffMembersList = JSON.parse(savedStaff);
-        } catch (e) {}
-
-        window.recruitmentData = {
-            status: 'OPEN',
-            notice: 'SkyTechnology Company membuka kesempatan pendaftaran bagi calon Highstaff dan Customer.',
-            staff_requirements: [
-                'Aktif di komunitas & forum SkyTechnology',
-                'Memiliki integritas dan komunikasi yang baik',
-                'Siap menjalankan tugas Highstaff dengan profesional'
-            ],
-            customer_requirements: [
-                'Merupakan pelanggan resmi layanan SkyTechnology',
-                'Terverifikasi oleh pihak Highstaff'
-            ]
-        };
-        try {
-            const savedRec = localStorage.getItem('sky_rec_data');
-            if (savedRec) window.recruitmentData = JSON.parse(savedRec);
-        } catch (e) {}
-
-        window.partnershipsList = [
-            {
-                id: 'p_1',
-                name: 'Sky AI Community',
-                category: 'Company',
-                description: 'Mitra utama integrasi teknologi Artificial Intelligence.',
-                link_url: 'https://sky-ai.my.id'
-            }
-        ];
-        try {
-            const savedPartners = localStorage.getItem('sky_partners_list');
-            if (savedPartners) window.partnershipsList = JSON.parse(savedPartners);
-        } catch (e) {}
-
         window.EMOJI_CATEGORIES = {
             pop: ['🔥', '❤️', '👍', '😂', '🎉', '🚀', '💯', '✨', '😍', '🙌', '🙏', '😊', '😎', '👏'],
             face: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙'],
@@ -918,7 +925,7 @@
             sym: ['🚀', '💻', '⚡', '🔥', '🎉', '⭐', '🌟', '💎', '🛡️', '⚙️', '📢', '💡', '🏆', '🎯', '📌', '🔔', '💬', '🌐', '📊', '🔒']
         };
 
-        window.changeTheme = function(themeName, syncGlobal = false) {
+        window.applyThemeUI = function(themeName) {
             const html = document.documentElement;
             html.className = '';
             
@@ -954,17 +961,17 @@
                 if (themeIcon) themeIcon.className = 'fa-solid fa-palette text-blue-600 text-xs sm:text-sm';
             }
 
-            localStorage.setItem('sky_theme', themeName);
             const menuPopup = document.getElementById('theme-menu-popup');
             if (menuPopup) menuPopup.classList.add('hidden');
         };
 
-        // EVENT LISTENER AUTO SYNC TEMA DI USER LAIN SAAT ADMIN MENGUBAH TEMA
-        window.addEventListener('storage', function(e) {
-            if (e.key === 'sky_theme' && e.newValue) {
-                changeTheme(e.newValue, false);
+        window.changeTheme = function(themeName, isGlobalChange = false) {
+            if (isGlobalChange && window.changeThemeGlobal) {
+                window.changeThemeGlobal(themeName);
+            } else {
+                window.applyThemeUI(themeName);
             }
-        });
+        };
 
         function createSnowflakes() {
             const container = document.getElementById('snow-container');
@@ -1054,7 +1061,6 @@
             const editRecBtn = document.getElementById('admin-edit-rec-btn');
             const addPartnerBtn = document.getElementById('admin-add-partner-btn');
 
-            // TOMBOL TEMA HANYA MUNCUL JIKA ROLE ADALAH HIGHSTAFF / ADMIN
             if (themeSel) themeSel.classList.toggle('hidden', !isStaff);
             if (addAnnBtn) addAnnBtn.classList.toggle('hidden', !isStaff);
             if (addStaffBtn) addStaffBtn.classList.toggle('hidden', !isStaff);
@@ -1130,12 +1136,9 @@
             toggleEmojiPicker();
         };
 
-        window.addReaction = function(idx, emoji) {
-            if (window.localChatHistory[idx]) {
-                if (!window.localChatHistory[idx].reactions) window.localChatHistory[idx].reactions = {};
-                window.localChatHistory[idx].reactions[emoji] = (window.localChatHistory[idx].reactions[emoji] || 0) + 1;
-                localStorage.setItem('sky_chat_history', JSON.stringify(window.localChatHistory));
-                renderChatMessages();
+        window.addReaction = function(chatId, emoji) {
+            if (window.addReactionPublic) {
+                window.addReactionPublic(chatId, emoji);
             }
         };
 
@@ -1167,7 +1170,6 @@
             }
         };
 
-        // Close theme menu popup when clicking outside
         document.addEventListener('click', function(e) {
             const selector = document.getElementById('admin-theme-selector');
             const popup = document.getElementById('theme-menu-popup');
@@ -1186,7 +1188,7 @@
                 return;
             }
 
-            container.innerHTML = window.localChatHistory.map((msg, idx) => {
+            container.innerHTML = window.localChatHistory.map((msg) => {
                 const rxHTML = Object.entries(msg.reactions || {}).map(([e, c]) => `<span class="px-1 bg-slate-100 rounded text-[10px]">${e} ${c}</span>`).join('');
                 return `
                     <div class="flex items-start gap-2 text-xs group">
@@ -1195,8 +1197,8 @@
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-blue-600 text-[11px]">${escapeHtml(msg.username)}</span>
                                 <div class="opacity-0 group-hover:opacity-100 transition space-x-1">
-                                    <button onclick="addReaction(${idx}, '❤️')" class="text-[10px]">❤️</button>
-                                    <button onclick="addReaction(${idx}, '👍')" class="text-[10px]">👍</button>
+                                    <button onclick="addReaction('${msg.id}', '❤️')" class="text-[10px]">❤️</button>
+                                    <button onclick="addReaction('${msg.id}', '👍')" class="text-[10px]">👍</button>
                                 </div>
                             </div>
                             <p class="text-slate-800 text-xs">${escapeHtml(msg.message)}</p>
@@ -1214,19 +1216,10 @@
             const text = input.value.trim();
             if (!text || !window.currentUser) return;
 
-            const newMsg = {
-                username: window.currentUser.username,
-                avatar_url: window.currentUser.avatar_url,
-                message: text,
-                reactions: {},
-                created_at: new Date().toISOString()
-            };
-
-            window.localChatHistory.push(newMsg);
-            localStorage.setItem('sky_chat_history', JSON.stringify(window.localChatHistory));
-            renderChatMessages();
+            if (window.sendChatMessagePublic) {
+                window.sendChatMessagePublic(text);
+            }
             input.value = '';
-
             triggerChatNotification();
         };
 
@@ -1254,10 +1247,10 @@
         };
 
         window.deleteAnnouncement = function(id) {
-            window.announcementsList = (window.announcementsList || []).filter(a => a.id !== id);
-            localStorage.setItem('sky_ann_list', JSON.stringify(window.announcementsList));
-            renderAnnouncements();
-            showToast('Pengumuman berhasil dihapus!', 'info');
+            if (window.deleteAnnouncementPublic) {
+                window.deleteAnnouncementPublic(id);
+                showToast('Pengumuman berhasil dihapus!', 'info');
+            }
         };
 
         window.renderStaff = function() {
@@ -1287,10 +1280,10 @@
         };
 
         window.deleteStaff = function(id) {
-            window.staffMembersList = (window.staffMembersList || []).filter(s => s.id !== id);
-            localStorage.setItem('sky_staff_list', JSON.stringify(window.staffMembersList));
-            renderStaff();
-            showToast('Staff berhasil dihapus!', 'info');
+            if (window.deleteStaffPublic) {
+                window.deleteStaffPublic(id);
+                showToast('Staff berhasil dihapus!', 'info');
+            }
         };
 
         window.renderRecruitment = function() {
@@ -1308,7 +1301,7 @@
                     : 'px-3 py-1 bg-red-100 text-red-700 font-bold text-xs rounded-full';
             }
 
-            if (noticeBox) noticeBox.innerText = data.notice || '';
+            if (noticeBox) noticeBox.innerText = data.notice || 'Belum ada pemberitahuan rekrutmen.';
             if (staffList) staffList.innerHTML = (data.staff_requirements || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
             if (custList) custList.innerHTML = (data.customer_requirements || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
         };
@@ -1343,10 +1336,10 @@
         };
 
         window.deletePartner = function(id) {
-            window.partnershipsList = (window.partnershipsList || []).filter(p => p.id !== id);
-            localStorage.setItem('sky_partners_list', JSON.stringify(window.partnershipsList));
-            renderPartners();
-            showToast('Partner berhasil dihapus!', 'info');
+            if (window.deletePartnerPublic) {
+                window.deletePartnerPublic(id);
+                showToast('Partner berhasil dihapus!', 'info');
+            }
         };
 
         // PROFILE PAGE HELPERS
@@ -1398,11 +1391,11 @@
 
             if (!title || !content) return;
 
-            window.announcementsList.unshift({ id: 'ann_' + Date.now(), title, content, created_at: new Date().toISOString() });
-            localStorage.setItem('sky_ann_list', JSON.stringify(window.announcementsList));
-            renderAnnouncements();
+            if (window.saveAnnouncementPublic) {
+                window.saveAnnouncementPublic(title, content);
+            }
             closeModal('announcement-modal');
-            showToast('Pengumuman berhasil dibuat!', 'success');
+            showToast('Pengumuman berhasil dipublikasikan secara publik!', 'success');
         };
 
         window.handleSaveStaff = function(e) {
@@ -1414,11 +1407,11 @@
 
             if (!name) return;
 
-            window.staffMembersList.push({ id: 'st_' + Date.now(), name, role_title, description, avatar_url });
-            localStorage.setItem('sky_staff_list', JSON.stringify(window.staffMembersList));
-            renderStaff();
+            if (window.saveStaffPublic) {
+                window.saveStaffPublic({ name, role_title, description, avatar_url });
+            }
             closeModal('manage-staff-modal');
-            showToast('Highstaff ditambahkan!', 'success');
+            showToast('Highstaff ditambahkan secara publik!', 'success');
         };
 
         window.openEditRecruitmentModal = function() {
@@ -1436,11 +1429,11 @@
             const staffReqs = document.getElementById('rec-staff-reqs-input').value.split('\n').filter(l => l.trim());
             const custReqs = document.getElementById('rec-cust-reqs-input').value.split('\n').filter(l => l.trim());
 
-            window.recruitmentData = { status, notice, staff_requirements: staffReqs, customer_requirements: custReqs };
-            localStorage.setItem('sky_rec_data', JSON.stringify(window.recruitmentData));
-            renderRecruitment();
+            if (window.saveRecruitmentPublic) {
+                window.saveRecruitmentPublic({ status, notice, staff_requirements: staffReqs, customer_requirements: custReqs });
+            }
             closeModal('edit-rec-modal');
-            showToast('Informasi Rekrutmen diperbarui!', 'success');
+            showToast('Informasi Rekrutmen diperbarui secara publik!', 'success');
         };
 
         window.handlePartnerLogoUpload = function(e) {
@@ -1463,12 +1456,12 @@
 
             if (!name) return;
 
-            window.partnershipsList.push({ id: 'p_' + Date.now(), name, category, description, logo_url, link_url });
-            localStorage.setItem('sky_partners_list', JSON.stringify(window.partnershipsList));
-            renderPartners();
+            if (window.savePartnerPublic) {
+                window.savePartnerPublic({ name, category, description, logo_url, link_url });
+            }
             window.partnerUploadedLogo = '';
             closeModal('manage-partner-modal');
-            showToast('Partner ditambahkan!', 'success');
+            showToast('Partner ditambahkan secara publik!', 'success');
         };
 
         function escapeHtml(str) {
@@ -1505,9 +1498,6 @@
                 window.currentUser = JSON.parse(savedUser);
                 enterMainPortal();
             }
-
-            const savedTheme = localStorage.getItem('sky_theme') || 'default';
-            changeTheme(savedTheme, false);
         });
 
         function handlePortalLogin(e) {
