@@ -720,7 +720,7 @@
     </div>
 
     <!-- TOGGLE CHATBOX FLOATING BUTTON (ALWAYS VISIBLE PUBLICLY) -->
-    <button onclick="toggleChatbox()" id="chat-trigger-btn" class="fixed bottom-16 sm:bottom-20 right-3 sm:right-4 z-30 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transition transform hover:scale-110">
+    <button onclick="toggleChatbox()" id="chat-trigger-btn" class="hidden fixed bottom-16 sm:bottom-20 right-3 sm:right-4 z-30 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transition transform hover:scale-110">
         <i class="fa-solid fa-comments text-base sm:text-lg"></i>
         <!-- RED DOT NOTIFICATION INDICATOR -->
         <span id="chat-red-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-ping"></span>
@@ -730,227 +730,278 @@
     <!-- ======================================================== -->
     <!-- MODALS SECTION                                           -->
     <!-- ======================================================== -->
-    <!-- REAL-TIME HYBRID SYNC ENGINE (FIREBASE + BROADCAST CHANNEL REALTIME RELAY) -->
+    <div id="announcement-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeModal('announcement-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-bold text-base text-slate-900 font-display">Buat Pengumuman</h3>
+            <form onsubmit="handleSaveAnnouncement(event)" class="space-y-3">
+                <input type="text" id="ann-title-input" placeholder="Judul Pengumuman" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <textarea id="ann-content-input" placeholder="Isi Pengumuman" rows="4" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Publikasikan</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="manage-staff-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeModal('manage-staff-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Highstaff</h3>
+            <form onsubmit="handleSaveStaff(event)" class="space-y-3">
+                <input type="text" id="staff-name-input" placeholder="Nama Lengkap / Username" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <input type="text" id="staff-role-input" value="Highstaff" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-blue-700">
+                <input type="text" id="staff-desc-input" placeholder="Deskripsi Singkat" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <input type="text" id="staff-avatar-input" placeholder="URL Foto Profil" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Highstaff</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-rec-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeModal('edit-rec-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-bold text-base text-slate-900 font-display">Edit Informasi Rekrutmen</h3>
+            <form onsubmit="handleSaveRecruitment(event)" class="space-y-3">
+                <select id="rec-status-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                    <option value="OPEN">RECRUITMENT OPEN</option>
+                    <option value="CLOSED">RECRUITMENT CLOSED</option>
+                </select>
+                <textarea id="rec-notice-input" placeholder="Pemberitahuan Umum" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <textarea id="rec-staff-reqs-input" placeholder="Syarat Highstaff (1 per baris)" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <textarea id="rec-cust-reqs-input" placeholder="Syarat Customer (1 per baris)" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Rekrutmen</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="manage-partner-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeModal('manage-partner-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Partner</h3>
+            <form onsubmit="handleSavePartner(event)" class="space-y-3">
+                <input type="text" id="part-name-input" placeholder="Nama Partner / Brand" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <select id="part-cat-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                    <option value="Community">Community</option>
+                    <option value="Company">Company</option>
+                    <option value="FnG">FnG</option>
+                    <option value="Shop">Shop</option>
+                    <option value="Farm">Farm</option>
+                </select>
+                <textarea id="part-desc-input" placeholder="Deskripsi Singkat" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Logo Partner (Upload/URL)</label>
+                    <input type="file" id="part-logo-file" accept="image/*" onchange="handlePartnerLogoUpload(event)" class="w-full text-xs text-slate-500 mb-1">
+                    <input type="text" id="part-logo-input" placeholder="Atau Paste URL Logo" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                </div>
+                <input type="text" id="part-link-input" placeholder="URL Website Partner" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Partner</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OFFICIAL FIREBASE FIRESTORE REAL-TIME PUBLIC ENGINE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // BROADCAST CHANNEL FOR GUARANTEED INSTANT CROSS-TAB & MULTI-WINDOW REALTIME SYNC
-        const syncChannel = new BroadcastChannel('skytech_global_sync_channel');
-
-        syncChannel.onmessage = (event) => {
-            const { type, data } = event.data;
-            if (type === 'THEME_CHANGED') {
-                window.applyThemeUI(data);
-            } else if (type === 'NEW_CHAT') {
-                window.localChatHistory.push(data);
-                window.renderChatMessages();
-                window.triggerChatNotification();
-            } else if (type === 'CHAT_REACTION') {
-                const chat = window.localChatHistory.find(c => c.id === data.chatId);
-                if (chat) {
-                    chat.reactions = chat.reactions || {};
-                    chat.reactions[data.emoji] = (chat.reactions[data.emoji] || 0) + 1;
-                    window.renderChatMessages();
-                }
-            } else if (type === 'NEW_ANNOUNCEMENT') {
-                window.announcementsList.unshift(data);
-                window.renderAnnouncements();
-            } else if (type === 'DELETE_ANNOUNCEMENT') {
-                window.announcementsList = window.announcementsList.filter(a => a.id !== data);
-                window.renderAnnouncements();
-            }
+        // OFFICIAL USER FIREBASE CONFIG (PROJECT: stforum-28104)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1k9BPXTiJRFxVz3_Mylh-8X_u4uixeAo",
+            authDomain: "stforum-28104.firebaseapp.com",
+            projectId: "stforum-28104",
+            storageBucket: "stforum-28104.firebasestorage.app",
+            messagingSenderId: "12012958397",
+            appId: "1:12012958397:web:e3f3814c215b777f6afdd4",
+            measurementId: "G-JQFHZY43ZY"
         };
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'skytechnology-hub-app';
-        let db = null;
-        let isFirebaseValid = false;
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        // Try initializing Firebase safely if valid config provided
-        if (typeof __firebase_config !== 'undefined' && __firebase_config && !__firebase_config.includes("demo-api-key")) {
+        // Firestore Helper References
+        const publicColl = (name) => collection(db, 'skytechnology', 'public_data', name);
+        const publicDoc = (name, id) => doc(db, 'skytechnology', 'public_data', name, id);
+
+        // Anonymous Auth Login to allow public read/write
+        async function initAuth() {
             try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                db = getFirestore(app);
-                
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                isFirebaseValid = true;
-            } catch(e) {
-                console.warn("Firebase fallback active (Broadcast Sync Mode).");
+                await signInAnonymously(auth);
+            } catch (err) {
+                console.warn("Auth note:", err);
             }
         }
 
-        // Helper Firestore Paths
-        const publicColl = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
-        const publicDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
-
-        // REALTIME LISTENERS
+        // REAL-TIME FIRESTORE LISTENERS
         function setupRealtimeListeners() {
-            if (!isFirebaseValid || !db) {
-                // Initialize default dummy/local persistent storage
-                const savedChats = localStorage.getItem('sky_global_chats');
-                if (savedChats) {
-                    try { window.localChatHistory = JSON.parse(savedChats); } catch(e){}
+            // Safe initialization for global arrays
+            if (!Array.isArray(window.localChatHistory)) window.localChatHistory = [];
+            if (!Array.isArray(window.announcementsList)) window.announcementsList = [];
+            if (!Array.isArray(window.staffMembersList)) window.staffMembersList = [];
+            if (!Array.isArray(window.partnershipsList)) window.partnershipsList = [];
+
+            // 1. Global Theme Listener (Synchronized across all users)
+            onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
+                if (snapshot.exists()) {
+                    const themeName = snapshot.data().theme;
+                    if (themeName && typeof window.applyThemeUI === 'function') {
+                        window.applyThemeUI(themeName);
+                    }
                 }
-                const savedAnns = localStorage.getItem('sky_global_anns');
-                if (savedAnns) {
-                    try { window.announcementsList = JSON.parse(savedAnns); } catch(e){}
+            }, (err) => console.error("Theme listener error:", err));
+
+            // 2. Chatbox Listener (Instant Chat Update across all devices)
+            onSnapshot(publicColl('chats'), (snapshot) => {
+                const chats = [];
+                snapshot.forEach(d => {
+                    chats.push({ id: d.id, ...d.data() });
+                });
+                chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+                
+                const prevLength = Array.isArray(window.localChatHistory) ? window.localChatHistory.length : 0;
+                const isNew = chats.length > prevLength;
+                window.localChatHistory = chats;
+                
+                if (typeof window.renderChatMessages === 'function') {
+                    window.renderChatMessages();
                 }
-                return;
-            }
+                if (isNew && typeof window.triggerChatNotification === 'function') {
+                    window.triggerChatNotification();
+                }
+            }, (err) => console.error("Chat listener error:", err));
 
-            try {
-                onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
-                    if (snapshot.exists()) {
-                        const themeName = snapshot.data().theme;
-                        if (themeName && typeof window.applyThemeUI === 'function') {
-                            window.applyThemeUI(themeName);
-                        }
-                    }
+            // 3. Official Announcements Listener
+            onSnapshot(publicColl('announcements'), (snapshot) => {
+                const anns = [];
+                snapshot.forEach(d => {
+                    anns.push({ id: d.id, ...d.data() });
                 });
+                anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                window.announcementsList = anns;
+                if (typeof window.renderAnnouncements === 'function') {
+                    window.renderAnnouncements();
+                }
+            }, (err) => console.error("Announcements listener error:", err));
 
-                onSnapshot(publicColl('chats'), (snapshot) => {
-                    const chats = [];
-                    snapshot.forEach(doc => {
-                        chats.push({ id: doc.id, ...doc.data() });
-                    });
-                    chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-                    window.localChatHistory = chats;
-                    if (typeof window.renderChatMessages === 'function') {
-                        window.renderChatMessages();
-                    }
+            // 4. Staff Directory Listener
+            onSnapshot(publicColl('staff'), (snapshot) => {
+                const staff = [];
+                snapshot.forEach(d => {
+                    staff.push({ id: d.id, ...d.data() });
                 });
+                window.staffMembersList = staff;
+                if (typeof window.renderStaff === 'function') {
+                    window.renderStaff();
+                }
+            }, (err) => console.error("Staff listener error:", err));
 
-                onSnapshot(publicColl('announcements'), (snapshot) => {
-                    const anns = [];
-                    snapshot.forEach(doc => {
-                        anns.push({ id: doc.id, ...doc.data() });
-                    });
-                    anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-                    window.announcementsList = anns;
-                    if (typeof window.renderAnnouncements === 'function') {
-                        window.renderAnnouncements();
+            // 5. Recruitment Data Listener
+            onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
+                if (snapshot.exists()) {
+                    window.recruitmentData = snapshot.data();
+                    if (typeof window.renderRecruitment === 'function') {
+                        window.renderRecruitment();
                     }
+                }
+            }, (err) => console.error("Recruitment listener error:", err));
+
+            // 6. Partnerships Listener
+            onSnapshot(publicColl('partners'), (snapshot) => {
+                const partners = [];
+                snapshot.forEach(d => {
+                    partners.push({ id: d.id, ...d.data() });
                 });
-            } catch(err) {
-                console.error("Firestore sync error:", err);
-            }
+                window.partnershipsList = partners;
+                if (typeof window.renderPartners === 'function') {
+                    window.renderPartners();
+                }
+            }, (err) => console.error("Partners listener error:", err));
         }
 
-        // GLOBAL ACTION WRAPPERS
+        // GLOBAL FIRESTORE MUTATION FUNCTIONS
         window.changeThemeGlobal = async function(themeName) {
             window.applyThemeUI(themeName);
             localStorage.setItem('sky_theme', themeName);
-            syncChannel.postMessage({ type: 'THEME_CHANGED', data: themeName });
-
-            if (isFirebaseValid && db) {
-                try {
-                    await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_by: window.currentUser?.username || 'Admin' }, { merge: true });
-                } catch(e) {}
-            }
+            try {
+                await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_at: new Date().toISOString() }, { merge: true });
+            } catch(e) { console.error("Error updating theme:", e); }
         };
 
         window.sendChatMessagePublic = async function(text) {
             const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
-            const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://placehold.co/100/000090/ffffff?text=User';
+            const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
 
             const newMsg = {
-                id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
                 username: senderName,
                 avatar_url: senderAvatar,
                 message: text,
                 reactions: {},
                 created_at: new Date().toISOString()
             };
-
-            window.localChatHistory.push(newMsg);
-            localStorage.setItem('sky_global_chats', JSON.stringify(window.localChatHistory));
-            window.renderChatMessages();
-
-            // BROADCAST TO ALL OPEN TABS/USERS
-            syncChannel.postMessage({ type: 'NEW_CHAT', data: newMsg });
-
-            if (isFirebaseValid && db) {
-                try {
-                    await addDoc(publicColl('chats'), newMsg);
-                } catch(e) {}
-            }
+            try {
+                await addDoc(publicColl('chats'), newMsg);
+            } catch(e) { console.error("Error sending chat:", e); }
         };
 
         window.addReactionPublic = async function(chatId, emoji) {
-            const chat = window.localChatHistory.find(c => c.id === chatId);
+            const chat = (window.localChatHistory || []).find(c => c.id === chatId);
             if (!chat) return;
-            chat.reactions = chat.reactions || {};
-            chat.reactions[emoji] = (chat.reactions[emoji] || 0) + 1;
-            
-            localStorage.setItem('sky_global_chats', JSON.stringify(window.localChatHistory));
-            window.renderChatMessages();
-
-            syncChannel.postMessage({ type: 'CHAT_REACTION', data: { chatId, emoji } });
-
-            if (isFirebaseValid && db) {
-                try {
-                    await updateDoc(publicDoc('chats', chatId), { reactions: chat.reactions });
-                } catch(e) {}
-            }
+            const reactions = chat.reactions || {};
+            reactions[emoji] = (reactions[emoji] || 0) + 1;
+            try {
+                await updateDoc(publicDoc('chats', chatId), { reactions });
+            } catch(e) { console.error("Error adding reaction:", e); }
         };
 
         window.saveAnnouncementPublic = async function(title, content) {
-            const newAnn = {
-                id: 'ann_' + Date.now(),
-                title,
-                content,
-                created_at: new Date().toISOString()
-            };
-
-            window.announcementsList.unshift(newAnn);
-            localStorage.setItem('sky_global_anns', JSON.stringify(window.announcementsList));
-            window.renderAnnouncements();
-
-            syncChannel.postMessage({ type: 'NEW_ANNOUNCEMENT', data: newAnn });
-
-            if (isFirebaseValid && db) {
-                try {
-                    await addDoc(publicColl('announcements'), newAnn);
-                } catch(e) {}
-            }
+            try {
+                await addDoc(publicColl('announcements'), {
+                    title,
+                    content,
+                    created_at: new Date().toISOString()
+                });
+            } catch(e) { console.error("Error adding announcement:", e); }
         };
 
         window.deleteAnnouncementPublic = async function(id) {
-            window.announcementsList = window.announcementsList.filter(a => a.id !== id);
-            localStorage.setItem('sky_global_anns', JSON.stringify(window.announcementsList));
-            window.renderAnnouncements();
-
-            syncChannel.postMessage({ type: 'DELETE_ANNOUNCEMENT', data: id });
-
-            if (isFirebaseValid && db) {
-                try {
-                    await deleteDoc(publicDoc('announcements', id));
-                } catch(e) {}
-            }
+            try {
+                await deleteDoc(publicDoc('announcements', id));
+            } catch(e) { console.error("Error deleting announcement:", e); }
         };
 
-        // LISTEN TO LOCALSTORAGE EVENTS (CROSS-WINDOW FALLBACK)
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'sky_theme' && e.newValue) {
-                window.applyThemeUI(e.newValue);
-            }
-            if (e.key === 'sky_global_chats' && e.newValue) {
-                try {
-                    window.localChatHistory = JSON.parse(e.newValue);
-                    window.renderChatMessages();
-                } catch(err){}
-            }
-        });
+        window.saveStaffPublic = async function(staffObj) {
+            try {
+                await addDoc(publicColl('staff'), staffObj);
+            } catch(e) { console.error("Error adding staff:", e); }
+        };
 
-        // STARTUP
-        window.addEventListener('DOMContentLoaded', () => {
+        window.deleteStaffPublic = async function(id) {
+            try {
+                await deleteDoc(publicDoc('staff', id));
+            } catch(e) { console.error("Error deleting staff:", e); }
+        };
+
+        window.saveRecruitmentPublic = async function(recObj) {
+            try {
+                await setDoc(publicDoc('settings', 'recruitment'), recObj);
+            } catch(e) { console.error("Error saving recruitment:", e); }
+        };
+
+        window.savePartnerPublic = async function(partnerObj) {
+            try {
+                await addDoc(publicColl('partners'), partnerObj);
+            } catch(e) { console.error("Error adding partner:", e); }
+        };
+
+        window.deletePartnerPublic = async function(id) {
+            try {
+                await deleteDoc(publicDoc('partners', id));
+            } catch(e) { console.error("Error deleting partner:", e); }
+        };
+
+        // STARTUP INITIALIZATION
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initAuth();
             setupRealtimeListeners();
         });
     </script>
@@ -1135,9 +1186,11 @@
         window.enterMainPortal = function() {
             const loginPage = document.getElementById('login-session-page');
             const mainApp = document.getElementById('main-app-hub');
+            const chatBtn = document.getElementById('chat-trigger-btn');
 
             if (loginPage) loginPage.classList.add('hidden');
             if (mainApp) mainApp.classList.remove('hidden');
+            if (chatBtn) chatBtn.classList.remove('hidden');
 
             const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
 
@@ -1170,9 +1223,11 @@
             const loginPage = document.getElementById('login-session-page');
             const mainApp = document.getElementById('main-app-hub');
             const chatBox = document.getElementById('floating-chatbox');
+            const chatBtn = document.getElementById('chat-trigger-btn');
 
             if (mainApp) mainApp.classList.add('hidden');
             if (chatBox) chatBox.classList.add('hidden');
+            if (chatBtn) chatBtn.classList.add('hidden');
             if (loginPage) loginPage.classList.remove('hidden');
 
             showToast('Anda telah keluar.', 'info');
