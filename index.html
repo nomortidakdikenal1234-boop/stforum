@@ -684,11 +684,57 @@
 
     </div>
 
+    <!-- FLOATING CHATBOX WIDGET (ALWAYS AVAILABLE) -->
+    <div id="floating-chatbox" class="fixed bottom-24 sm:bottom-28 right-2 sm:right-4 z-40 w-[calc(100vw-1rem)] sm:w-96 max-w-sm glass-panel rounded-3xl shadow-2xl transition-all duration-300 hidden">
+        <div class="p-3 border-b border-slate-200/60 flex items-center justify-between bg-blue-600 text-white rounded-t-3xl">
+            <div class="flex items-center gap-2 font-bold text-xs">
+                <i class="fa-solid fa-comments"></i>
+                <span class="no-adapt">Chatbox Komunitas</span>
+            </div>
+            <div class="flex items-center gap-1">
+                <button onclick="toggleChatExpand()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i id="chat-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+                <button onclick="toggleChatbox()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div id="chat-widget-body" class="p-3 space-y-3">
+            <div id="chat-messages-container" class="h-56 overflow-y-auto space-y-2 custom-scrollbar pr-1"></div>
+
+            <!-- EXPANDED CATEGORIZED EMOJI PICKER POPUP -->
+            <div id="chat-emoji-picker" class="hidden p-3 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2">
+                <div class="flex border-b border-slate-100 pb-1 text-[11px] font-bold gap-2 text-slate-500">
+                    <span onclick="switchEmojiTab('pop')" class="cursor-pointer hover:text-blue-600">Populer</span>
+                    <span onclick="switchEmojiTab('face')" class="cursor-pointer hover:text-blue-600">Wajah</span>
+                    <span onclick="switchEmojiTab('hand')" class="cursor-pointer hover:text-blue-600">Tangan</span>
+                    <span onclick="switchEmojiTab('sym')" class="cursor-pointer hover:text-blue-600">Simbol</span>
+                </div>
+                <div id="emoji-grid-box" class="grid grid-cols-7 gap-1 text-center text-base max-h-32 overflow-y-auto custom-scrollbar"></div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-200/60">
+                <button onclick="toggleEmojiPicker()" class="p-2 text-slate-500 hover:text-blue-600 text-xs"><i class="fa-regular fa-face-smile"></i></button>
+                <input type="text" id="chat-input-text" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChatMessage()" class="flex-1 min-w-0 bg-white/80 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none">
+                <button onclick="sendChatMessage()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOGGLE CHATBOX FLOATING BUTTON (ALWAYS VISIBLE PUBLICLY) -->
+    <button onclick="toggleChatbox()" id="chat-trigger-btn" class="fixed bottom-16 sm:bottom-20 right-3 sm:right-4 z-30 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transition transform hover:scale-110">
+        <i class="fa-solid fa-comments text-base sm:text-lg"></i>
+        <!-- RED DOT NOTIFICATION INDICATOR -->
+        <span id="chat-red-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-ping"></span>
+        <span id="chat-red-dot" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></span>
+    </button>
+
+    <!-- ======================================================== -->
+    <!-- MODALS SECTION                                           -->
+    <!-- ======================================================== -->
     <!-- FIREBASE REAL-TIME PUBLIC DATABASE SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'skytechnology-hub-app';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
@@ -723,15 +769,17 @@
 
         // REALTIME PUBLIC LISTENERS
         function setupRealtimeListeners() {
-            // 1. Theme Listener (Public Sync)
+            // 1. Theme Listener (Public Real-time Sync)
             onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
                 if (snapshot.exists()) {
                     const themeName = snapshot.data().theme;
-                    if (themeName) window.applyThemeUI(themeName);
+                    if (themeName && typeof window.applyThemeUI === 'function') {
+                        window.applyThemeUI(themeName);
+                    }
                 }
             }, (err) => console.error("Theme sync error:", err));
 
-            // 2. Chatbox Listener (Public Sync)
+            // 2. Chatbox Listener (Public Real-time Sync)
             onSnapshot(publicColl('chats'), (snapshot) => {
                 const chats = [];
                 snapshot.forEach(doc => {
@@ -739,10 +787,12 @@
                 });
                 chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
                 window.localChatHistory = chats;
-                window.renderChatMessages();
+                if (typeof window.renderChatMessages === 'function') {
+                    window.renderChatMessages();
+                }
             }, (err) => console.error("Chat sync error:", err));
 
-            // 3. Announcements Listener (Public Sync)
+            // 3. Announcements Listener (Public Real-time Sync)
             onSnapshot(publicColl('announcements'), (snapshot) => {
                 const anns = [];
                 snapshot.forEach(doc => {
@@ -750,51 +800,62 @@
                 });
                 anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
                 window.announcementsList = anns;
-                window.renderAnnouncements();
+                if (typeof window.renderAnnouncements === 'function') {
+                    window.renderAnnouncements();
+                }
             }, (err) => console.error("Announcements sync error:", err));
 
-            // 4. Staff Directory Listener (Public Sync)
+            // 4. Staff Directory Listener (Public Real-time Sync)
             onSnapshot(publicColl('staff'), (snapshot) => {
                 const staff = [];
                 snapshot.forEach(doc => {
                     staff.push({ id: doc.id, ...doc.data() });
                 });
                 window.staffMembersList = staff;
-                window.renderStaff();
+                if (typeof window.renderStaff === 'function') {
+                    window.renderStaff();
+                }
             }, (err) => console.error("Staff sync error:", err));
 
-            // 5. Recruitment Data Listener (Public Sync)
+            // 5. Recruitment Data Listener (Public Real-time Sync)
             onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
                 if (snapshot.exists()) {
                     window.recruitmentData = snapshot.data();
-                    window.renderRecruitment();
+                    if (typeof window.renderRecruitment === 'function') {
+                        window.renderRecruitment();
+                    }
                 }
             }, (err) => console.error("Recruitment sync error:", err));
 
-            // 6. Partnerships Listener (Public Sync)
+            // 6. Partnerships Listener (Public Real-time Sync)
             onSnapshot(publicColl('partners'), (snapshot) => {
                 const partners = [];
                 snapshot.forEach(doc => {
                     partners.push({ id: doc.id, ...doc.data() });
                 });
                 window.partnershipsList = partners;
-                window.renderPartners();
+                if (typeof window.renderPartners === 'function') {
+                    window.renderPartners();
+                }
             }, (err) => console.error("Partners sync error:", err));
         }
 
         // GLOBAL FIRESTORE ACTION WRAPPERS
         window.changeThemeGlobal = async function(themeName) {
             window.applyThemeUI(themeName);
+            localStorage.setItem('sky_theme', themeName);
             try {
                 await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_by: window.currentUser?.username || 'Admin' }, { merge: true });
             } catch(e) { console.error("Error saving theme:", e); }
         };
 
         window.sendChatMessagePublic = async function(text) {
-            if (!auth.currentUser) return;
+            const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
+            const senderAvatar = window.currentUser ? window.currentUser.avatar_url : 'https://placehold.co/100/000090/ffffff?text=User';
+
             const newMsg = {
-                username: window.currentUser.username,
-                avatar_url: window.currentUser.avatar_url,
+                username: senderName,
+                avatar_url: senderAvatar,
                 message: text,
                 reactions: {},
                 created_at: new Date().toISOString()
@@ -966,7 +1027,7 @@
         };
 
         window.changeTheme = function(themeName, isGlobalChange = false) {
-            if (isGlobalChange && window.changeThemeGlobal) {
+            if (isGlobalChange && typeof window.changeThemeGlobal === 'function') {
                 window.changeThemeGlobal(themeName);
             } else {
                 window.applyThemeUI(themeName);
@@ -1047,11 +1108,9 @@
         window.enterMainPortal = function() {
             const loginPage = document.getElementById('login-session-page');
             const mainApp = document.getElementById('main-app-hub');
-            const chatTrigger = document.getElementById('chat-trigger-btn');
 
             if (loginPage) loginPage.classList.add('hidden');
             if (mainApp) mainApp.classList.remove('hidden');
-            if (chatTrigger) chatTrigger.classList.remove('hidden');
 
             const isStaff = window.currentUser && window.currentUser.role === 'Highstaff';
 
@@ -1083,11 +1142,9 @@
 
             const loginPage = document.getElementById('login-session-page');
             const mainApp = document.getElementById('main-app-hub');
-            const chatTrigger = document.getElementById('chat-trigger-btn');
             const chatBox = document.getElementById('floating-chatbox');
 
             if (mainApp) mainApp.classList.add('hidden');
-            if (chatTrigger) chatTrigger.classList.add('hidden');
             if (chatBox) chatBox.classList.add('hidden');
             if (loginPage) loginPage.classList.remove('hidden');
 
@@ -1097,11 +1154,10 @@
         // CHATBOX & NOTIFICATION INDICATORS
         window.toggleChatbox = function() {
             const box = document.getElementById('floating-chatbox');
-            const btn = document.getElementById('chat-trigger-btn');
             const redBadge = document.getElementById('chat-red-badge');
             const redDot = document.getElementById('chat-red-dot');
 
-            if (box && btn) {
+            if (box) {
                 box.classList.toggle('hidden');
                 if (!box.classList.contains('hidden')) {
                     if (redBadge) redBadge.classList.add('hidden');
@@ -1214,7 +1270,7 @@
         window.sendChatMessage = function() {
             const input = document.getElementById('chat-input-text');
             const text = input.value.trim();
-            if (!text || !window.currentUser) return;
+            if (!text) return;
 
             if (window.sendChatMessagePublic) {
                 window.sendChatMessagePublic(text);
@@ -1498,6 +1554,9 @@
                 window.currentUser = JSON.parse(savedUser);
                 enterMainPortal();
             }
+
+            const savedTheme = localStorage.getItem('sky_theme') || 'default';
+            window.applyThemeUI(savedTheme);
         });
 
         function handlePortalLogin(e) {
