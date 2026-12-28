@@ -1,1883 +1,1484 @@
 <!DOCTYPE html>
-<html lang="id" class="theme-default">
+<html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SkyTechnology Company</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyTechnology Company</title>
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" />
 
-    <!-- WEBSITE FAVICON / ICON COMPANY -->
-    <link rel="icon" type="image/png" href="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png">
-    <link rel="apple-touch-icon" href="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        skybrand: {
-                            DEFAULT: '#000090',
-                            dark: '#000070',
-                            light: '#1a1a90',
-                            accent: '#0055ff'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Outfit', 'Inter', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            transition: background 0.4s ease, color 0.4s ease;
-        }
+  <style>
+    :root {
+      --primary: #0A192F;
+      --accent: #1D4ED8;
+      --bg-main: #FFFFFF;
+      --font-body: 'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-heading { font-family: 'Poppins', sans-serif; }
 
-        /* TEMA DEFAULT (Sky AI Light Bokeh Effect) */
-        html.theme-default body {
-            background: linear-gradient(135deg, #cbe5ff 0%, #eef6ff 50%, #badaff 100%);
-            color: #1e293b;
-        }
+    .glass-btn {
+      background: rgba(10, 25, 47, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      transition: all 0.25s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(29, 78, 216, 0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px -5px rgba(10, 25, 47, 0.25);
+    }
+    .glass-btn-light {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      transition: all 0.25s ease;
+    }
+    .glass-btn-light:hover { background: rgba(255, 255, 255, 0.2); }
 
-        /* TEMA NATAL (Christmas Magic Animated) */
-        html.theme-christmas body {
-            background: radial-gradient(circle at 50% 20%, #1e5631 0%, #0d2818 60%, #05100a 100%);
-            color: #f8fafc !important;
-        }
-
-        /* TEMA ISLAMIC / LEBARAN (Islamic Emerald & Gold Glow) */
-        html.theme-islamic body {
-            background: radial-gradient(circle at 50% 30%, #047857 0%, #064e3b 50%, #022c22 100%);
-            color: #f8fafc !important;
-        }
-
-        /* TEMA 17 AGUSTUS (Indonesian Independence Day Flag Animation) */
-        html.theme-agustus body {
-            background: linear-gradient(180deg, #dc2626 0%, #ef4444 48%, #ffffff 52%, #f8fafc 100%);
-            background-size: 100% 200%;
-            animation: flagWaveBg 6s ease-in-out infinite alternate;
-            color: #1e293b;
-        }
-
-        @keyframes flagWaveBg {
-            0% { background-position: 0% 0%; }
-            100% { background-position: 0% 100%; }
-        }
-
-        /* GLASSMORPHISM UI TOKEN (TEXT COLOR AUTO-ADAPTIVE) */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            color: #1e293b;
-        }
-
-        html.theme-christmas .glass-panel,
-        html.theme-islamic .glass-panel {
-            background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #f8fafc !important;
-        }
-
-        html.theme-christmas .glass-panel h2,
-        html.theme-christmas .glass-panel h3,
-        html.theme-christmas .glass-panel h4,
-        html.theme-christmas .glass-panel p,
-        html.theme-christmas .glass-panel span:not(.no-adapt),
-        html.theme-christmas .glass-panel ul,
-        html.theme-christmas .glass-panel li,
-        html.theme-islamic .glass-panel h2,
-        html.theme-islamic .glass-panel h3,
-        html.theme-islamic .glass-panel h4,
-        html.theme-islamic .glass-panel p,
-        html.theme-islamic .glass-panel span:not(.no-adapt),
-        html.theme-islamic .glass-panel ul,
-        html.theme-islamic .glass-panel li {
-            color: #f1f5f9 !important;
-        }
-
-        /* SINKRONISASI ELEMEN TERANG DI DALAM PANEL GELAP (TEMA NATAL & LEBARAN) */
-        html.theme-christmas .glass-panel .bg-blue-50\/80,
-        html.theme-islamic .glass-panel .bg-blue-50\/80 {
-            background-color: rgba(30, 58, 138, 0.45) !important;
-            border-color: #60a5fa !important;
-            color: #eff6ff !important;
-        }
-
-        html.theme-christmas .glass-panel .bg-blue-50\/80 p,
-        html.theme-islamic .glass-panel .bg-blue-50\/80 p {
-            color: #eff6ff !important;
-        }
-
-        html.theme-christmas .glass-panel .bg-white\/90,
-        html.theme-islamic .glass-panel .bg-white\/90,
-        html.theme-christmas .glass-panel .bg-white\/80,
-        html.theme-islamic .glass-panel .bg-white\/80,
-        html.theme-christmas .glass-panel .bg-white\/60,
-        html.theme-islamic .glass-panel .bg-white\/60 {
-            background-color: rgba(30, 41, 59, 0.9) !important;
-            border-color: rgba(148, 163, 184, 0.25) !important;
-            color: #f8fafc !important;
-        }
-
-        html.theme-christmas .glass-panel input:not([type="checkbox"]),
-        html.theme-christmas .glass-panel textarea,
-        html.theme-christmas .glass-panel select,
-        html.theme-islamic .glass-panel input:not([type="checkbox"]),
-        html.theme-islamic .glass-panel textarea,
-        html.theme-islamic .glass-panel select {
-            background-color: rgba(15, 23, 42, 0.9) !important;
-            border-color: rgba(148, 163, 184, 0.35) !important;
-            color: #f8fafc !important;
-        }
-
-        /* FIX CONTRAST UNTUK NOTICE BOX & RECRUITMENT BOX DI TEMA GELAP */
-        html.theme-christmas #rec-notice-box,
-        html.theme-islamic #rec-notice-box {
-            background-color: rgba(30, 58, 138, 0.5) !important;
-            border-color: rgba(96, 165, 250, 0.4) !important;
-            color: #e0f2fe !important;
-        }
-
-        html.theme-christmas #rec-staff-list,
-        html.theme-islamic #rec-staff-list {
-            color: #cbd5e1 !important;
-        }
-
-        html.theme-christmas #breadcrumb-bar,
-        html.theme-islamic #breadcrumb-bar {
-            color: #e2e8f0 !important;
-        }
-
-        html.theme-christmas #breadcrumb-active-title,
-        html.theme-islamic #breadcrumb-active-title {
-            color: #fde047 !important;
-        }
-
-        html.theme-agustus .glass-panel {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(220, 38, 38, 0.25);
-            color: #0f172a;
-        }
-
-        /* ULTRA GLOSSY IPHONE FLOATING NAVBAR WITH GLOW EFEK */
-        .glass-bottom-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 246, 255, 0.65) 100%);
-            backdrop-filter: blur(30px) saturate(210%);
-            -webkit-backdrop-filter: blur(30px) saturate(210%);
-            border: 1.8px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 20px 45px -10px rgba(37, 99, 235, 0.25), 
-                        0 0 20px 2px rgba(255, 255, 255, 0.8),
-                        inset 0 3px 6px 0 rgba(255, 255, 255, 1),
-                        inset 0 -2px 4px 0 rgba(0, 0, 0, 0.05);
-        }
-
-        /* MOBILE SPECIFIC NAV TOUCH OPTIMIZATION */
-        .nav-pill-item {
-            font-size: 11px;
-            padding-top: 6px;
-            padding-bottom: 6px;
-        }
-        @media (max-width: 640px) {
-            .nav-pill-item {
-                font-size: 10px;
-                padding-left: 2px;
-                padding-right: 2px;
-            }
-            .nav-pill-item i {
-                font-size: 13px;
-            }
-        }
-
-        html.theme-christmas .glass-bottom-bar {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(22, 101, 52, 0.75) 100%);
-            backdrop-filter: blur(30px) saturate(210%);
-            -webkit-backdrop-filter: blur(30px) saturate(210%);
-            border: 1.8px solid rgba(74, 222, 128, 0.4);
-            box-shadow: 0 20px 45px -10px rgba(16, 185, 129, 0.4), 
-                        0 0 25px 2px rgba(34, 197, 94, 0.3),
-                        inset 0 3px 6px 0 rgba(255, 255, 255, 0.3);
-        }
-
-        html.theme-islamic .glass-bottom-bar {
-            background: linear-gradient(135deg, rgba(4, 47, 34, 0.92) 0%, rgba(6, 78, 59, 0.75) 100%);
-            backdrop-filter: blur(30px) saturate(210%);
-            -webkit-backdrop-filter: blur(30px) saturate(210%);
-            border: 1.8px solid rgba(251, 191, 36, 0.5);
-            box-shadow: 0 20px 45px -10px rgba(245, 158, 11, 0.4), 
-                        0 0 25px 2px rgba(251, 191, 36, 0.35),
-                        inset 0 3px 6px 0 rgba(255, 255, 255, 0.35);
-        }
-
-        html.theme-agustus .glass-bottom-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 226, 226, 0.75) 100%);
-            backdrop-filter: blur(30px) saturate(210%);
-            -webkit-backdrop-filter: blur(30px) saturate(210%);
-            border: 1.8px solid rgba(239, 68, 68, 0.4);
-            box-shadow: 0 20px 45px -10px rgba(220, 38, 38, 0.35), 
-                        0 0 25px 2px rgba(239, 68, 68, 0.25),
-                        inset 0 3px 6px 0 rgba(255, 255, 255, 1);
-        }
-
-        #nav-slider {
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            box-shadow: 0 4px 18px 0 rgba(37, 99, 235, 0.55), 0 0 10px 1px rgba(147, 197, 253, 0.5);
-        }
-
-        html.theme-christmas #nav-slider {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-            box-shadow: 0 4px 18px 0 rgba(34, 197, 94, 0.6), 0 0 10px 1px rgba(134, 239, 172, 0.6);
-        }
-
-        html.theme-islamic #nav-slider {
-            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-            box-shadow: 0 4px 18px 0 rgba(245, 158, 11, 0.6), 0 0 10px 1px rgba(253, 230, 138, 0.6);
-        }
-
-        html.theme-agustus #nav-slider {
-            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-            box-shadow: 0 4px 18px 0 rgba(220, 38, 38, 0.6), 0 0 10px 1px rgba(254, 202, 202, 0.6);
-        }
-
-        /* TAP PARTICLES ANIMATION */
-        .tap-particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            font-size: 16px;
-            user-select: none;
-            animation: tapPopFade 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-        }
-
-        @keyframes tapPopFade {
-            0% {
-                opacity: 1;
-                transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
-            }
-            50% {
-                opacity: 0.9;
-                transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(180deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(calc(-50% + var(--dx) * 1.4), calc(-50% + var(--dy) * 1.4)) scale(0.3) rotate(360deg);
-            }
-        }
-
-        /* ANIMATED THEME OVERLAYS */
-        .snowflake {
-            position: fixed;
-            top: -20px;
-            color: #fff;
-            user-select: none;
-            pointer-events: none;
-            z-index: 50;
-            animation: fall linear infinite;
-        }
-
-        @keyframes fall {
-            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
-        }
-
-        /* AGUSTUS CONFETTI / BALLOON ANIMATION */
-        .agustus-confetti {
-            position: fixed;
-            bottom: -30px;
-            user-select: none;
-            pointer-events: none;
-            z-index: 40;
-            animation: floatUp 7s linear infinite;
-        }
-
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(0.8); opacity: 1; }
-            100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
-        }
-
-        /* LIGHT BOKEH PARTICLES */
-        .bokeh-orb {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.55);
-            filter: blur(40px);
-            pointer-events: none;
-            animation: floatBokeh 10s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatBokeh {
-            0% { transform: translateY(0px) scale(1); }
-            100% { transform: translateY(-30px) scale(1.15); }
-        }
-
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
-    </style>
+    .mega-dropdown {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mega-group.open .mega-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col relative overflow-x-hidden antialiased">
+<body class="min-h-screen flex flex-col">
 
-    <!-- TOAST NOTIFICATION CONTAINER -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen" class="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-300 pointer-events-none">
+    <div class="w-44 h-44 rounded-full bg-[#0A192F]/95 border border-white/15 shadow-2xl flex flex-col items-center justify-center p-4 gap-1.5">
+      <div id="three-loading-container" class="w-28 h-20"></div>
+      <div class="w-24 h-1 bg-white/15 rounded-full overflow-hidden">
+        <div id="loading-progress" class="h-full bg-blue-500 w-1/4 transition-all duration-300"></div>
+      </div>
+      <p class="text-white/90 font-heading text-[10px] tracking-widest uppercase">Memuat...</p>
+    </div>
+  </div>
 
-    <!-- DYNAMIC THEME DECORATIVE OVERLAYS -->
-    <div id="snow-container" class="pointer-events-none fixed inset-0 z-40"></div>
-    <div id="agustus-container" class="pointer-events-none fixed inset-0 z-40"></div>
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <div id="christmas-decor" class="hidden pointer-events-none fixed inset-0 z-10 overflow-hidden">
-        <div class="absolute bottom-16 left-6 text-emerald-400 text-6xl opacity-90 animate-bounce"><i class="fa-solid fa-tree"></i></div>
-        <div class="absolute bottom-16 left-24 text-red-500 text-4xl opacity-90"><i class="fa-solid fa-gift"></i></div>
-        <div class="absolute bottom-16 right-8 text-amber-300 text-5xl opacity-90"><i class="fa-solid fa-gift"></i></div>
-        <div class="absolute top-4 left-1/2 -translate-x-1/2 flex gap-6 text-amber-300 text-xl animate-pulse">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-holly-berry"></i><i class="fa-solid fa-star"></i>
+  <!-- HEADER / MEGA MENU NAVIGATION -->
+  <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <button type="button" onclick="navigateTo('home')" class="flex items-center shrink-0" aria-label="Home">
+        <img id="nav-logo" src="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-200" />
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <button type="button" onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition" data-page="home">Home</button>
+        <button type="button" onclick="navigateTo('structure')" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition" data-page="structure">Structure</button>
+        <button type="button" onclick="navigateTo('partnerships')" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition" data-page="partnerships">Our Partnership</button>
+        <button type="button" onclick="navigateTo('products')" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition" data-page="products">Products</button>
+        <button type="button" onclick="navigateTo('services')" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition" data-page="services">Service</button>
+        <div class="mega-group relative" id="dropdown-information">
+          <button type="button" onclick="toggleDropdown('dropdown-information', event)" class="nav-link px-3.5 py-2 rounded-lg hover:text-[#0A192F] hover:bg-slate-50 transition flex items-center gap-1.5" data-page="information">
+            Information <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div class="mega-dropdown absolute right-0 top-full pt-2 w-72 z-50">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xl p-3 space-y-1">
+              <button type="button" onclick="navigateTo('information'); closeAllDropdowns();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-50">
+                <p class="font-semibold text-[#0A192F] text-xs">About &amp; Announcements</p>
+                <p class="text-[11px] text-slate-500">Sejarah dan pengumuman resmi</p>
+              </button>
+              <button type="button" onclick="navigateTo('recruitment'); closeAllDropdowns();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-50">
+                <p class="font-semibold text-[#0A192F] text-xs">Recruitment &amp; Join Us</p>
+                <p class="text-[11px] text-slate-500">Informasi pendaftaran anggota &amp; tim</p>
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button type="button" onclick="navigateTo('under-review'); closeAllDropdowns();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-50">
+                <p class="font-semibold text-amber-700 text-xs">Under Review</p>
+                <p class="text-[11px] text-slate-500">Pesanan yang sedang ditinjau admin</p>
+              </button>
+              <button type="button" onclick="navigateTo('your-app'); closeAllDropdowns();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-50">
+                <p class="font-semibold text-emerald-700 text-xs">Your App</p>
+                <p class="text-[11px] text-slate-500">Aplikasi &amp; link bot yang sudah di-ACC</p>
+              </button>
+            </div>
+          </div>
         </div>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="auth-nav-btn" type="button" onclick="navigateTo('login')" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold">
+          Masuk
+        </button>
+        <button type="button" onclick="toggleMobileMenu()" class="md:hidden w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
     </div>
 
-    <div id="islamic-decor" class="hidden pointer-events-none fixed inset-0 z-10 overflow-hidden">
-        <div class="absolute top-6 right-8 text-amber-300 text-7xl opacity-90 animate-pulse"><i class="fa-solid fa-moon"></i></div>
-        <div class="absolute top-12 right-28 text-amber-200 text-2xl opacity-80 animate-ping"><i class="fa-solid fa-star"></i></div>
-        <div class="absolute top-4 left-10 text-amber-300 text-4xl opacity-80"><i class="fa-solid fa-mosque"></i></div>
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 text-sm font-medium text-slate-700">
+      <button type="button" onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left py-2">Home</button>
+      <button type="button" onclick="navigateTo('structure'); toggleMobileMenu()" class="block w-full text-left py-2">Structure</button>
+      <button type="button" onclick="navigateTo('partnerships'); toggleMobileMenu()" class="block w-full text-left py-2">Our Partnership</button>
+      <button type="button" onclick="navigateTo('products'); toggleMobileMenu()" class="block w-full text-left py-2">Products</button>
+      <button type="button" onclick="navigateTo('services'); toggleMobileMenu()" class="block w-full text-left py-2">Service</button>
+      <button type="button" onclick="navigateTo('information'); toggleMobileMenu()" class="block w-full text-left py-2">Information</button>
+      <button type="button" onclick="navigateTo('recruitment'); toggleMobileMenu()" class="block w-full text-left py-2">Recruitment</button>
+      <button type="button" onclick="navigateTo('under-review'); toggleMobileMenu()" class="block w-full text-left py-2 text-amber-700 font-semibold">Under Review</button>
+      <button type="button" onclick="navigateTo('your-app'); toggleMobileMenu()" class="block w-full text-left py-2 text-emerald-700 font-semibold">Your App</button>
     </div>
+  </header>
 
-    <div id="agustus-decor" class="hidden pointer-events-none fixed inset-0 z-10 overflow-hidden">
-        <div class="absolute top-6 left-8 text-red-600 text-5xl opacity-90"><i class="fa-solid fa-flag"></i></div>
-        <div class="absolute top-6 right-8 text-red-600 text-5xl opacity-90"><i class="fa-solid fa-flag"></i></div>
-        <div class="absolute bottom-16 left-1/2 -translate-x-1/2 text-red-600 font-extrabold text-2xl tracking-widest bg-white/80 px-4 py-1 rounded-full shadow border border-red-500">
-            DIRGAHAYU INDONESIA
-        </div>
-    </div>
+  <!-- MAIN CONTENT: EVERY TAB IS A SEPARATE FULL-PAGE VIEW -->
+  <main class="flex-1 flex flex-col">
 
-    <div class="bokeh-orb w-96 h-96 top-10 left-10"></div>
-    <div class="bokeh-orb w-80 h-80 bottom-10 right-10"></div>
-
-    <!-- ======================================================== -->
-    <!-- SCREEN 1: SPLIT-SCREEN LOGIN SESSION                     -->
-    <!-- ======================================================== -->
-    <div id="login-session-page" class="min-h-screen flex items-center justify-center p-4 relative z-20">
-        <div class="max-w-4xl w-full rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-slate-200/50 bg-white/40 backdrop-blur-xl">
-            
-            <div class="md:w-1/2 p-10 bg-gradient-to-br from-blue-900 to-indigo-950 text-white flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10">
-                    <div class="w-14 h-14 rounded-2xl bg-white/10 p-2 backdrop-blur-md border border-white/20 mb-6 flex items-center justify-center">
-                        <img src="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" alt="ST Logo" class="w-full h-full object-cover rounded-xl" onerror="this.onerror=null; this.src='https://placehold.co/100/000090/ffffff?text=ST';">
-                    </div>
-                    <span class="text-xs uppercase tracking-widest text-blue-300 font-semibold">SkyTechnology Company</span>
+    <!-- PAGE: HOME -->
+    <div id="page-home" class="page-view flex-1 flex flex-col">
+      <section class="relative bg-[#0A192F] text-white py-24 lg:py-32 overflow-hidden flex-1 flex items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10 w-full">
+          <div class="lg:col-span-7 space-y-6">
+            <h1 class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+              Beyond Innovation. Beyond Technology. Beyond Limits.
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+              SkyTechnology Company menghadirkan ekosistem digital modern berbasis presisi tinggi, keamanan maksimal, dan infrastruktur cloud yang scalable untuk masa depan.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" onclick="navigateTo('products')" class="glass-btn px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                Jelajahi Produk <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+              <a id="hero-discord-btn" href="https://bit.ly/STCo" target="_blank" rel="noopener" class="glass-btn-light px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                <i class="fa-brands fa-discord"></i> Gabung Discord
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                  <i class="fa-solid fa-radio"></i>
                 </div>
-
-                <div class="my-12 relative z-10">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold font-display leading-tight tracking-tight text-white mb-4">
-                        Beyond Innovation.<br>Beyond Technology.<br>Beyond Limits.
-                    </h2>
-                    <p class="text-xs text-blue-200 leading-relaxed font-medium">
-                        Platform komunikasi dan kolaborasi resmi seluruh jajaran tim dan mitra SkyTechnology Company.
-                    </p>
-                </div>
-
-                <div class="relative z-10 text-[11px] text-blue-300/80">
-                    &copy; <span id="login-year-display">2026</span> SkyTechnology Company. All rights reserved.
-                </div>
-            </div>
-
-            <div class="md:w-1/2 p-8 sm:p-10 bg-slate-900 text-slate-100 flex flex-col justify-center">
-                <div class="mb-8">
-                    <h3 class="text-2xl font-bold font-display text-white mb-1">Masuk Sesi</h3>
-                    <p class="text-xs text-slate-400">Masukkan Nama In-Character (IC) untuk melanjutkan.</p>
-                </div>
-
-                <form onsubmit="handlePortalLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nama In-Character (IC Name)</label>
-                        <div class="relative">
-                            <input type="text" id="ic-username-input" required placeholder="Masukkan Nama IC..." 
-                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 pl-10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
-                            <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-500 text-xs"></i>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
-                        <div class="relative">
-                            <input type="password" id="ic-password-input" required placeholder="Masukkan Password..." 
-                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 pl-10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
-                            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500 text-xs"></i>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer select-none">
-                            <input type="checkbox" id="remember-me-checkbox" class="rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-0">
-                            <span>Ingat Saya</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-blue-600/30 cursor-pointer mt-2">
-                        Masuk Sekarang
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- SCREEN 2: MAIN APPLICATION HUB                           -->
-    <!-- ======================================================== -->
-    <div id="main-app-hub" class="hidden min-h-screen flex flex-col relative z-20 pb-24">
-        
-        <!-- BREADCRUMB HEADER (PERSIS FOTO CONTOH) -->
-        <div class="max-w-5xl mx-auto w-full px-4 pt-6">
-            <div id="breadcrumb-bar" class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <span class="hover:text-blue-600 cursor-pointer" onclick="switchAppTab('home')">Home</span>
-                <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-                <span id="breadcrumb-active-title" class="text-blue-700 font-bold">Home</span>
-            </div>
-        </div>
-
-        <!-- MAIN CONTENT CANVAS -->
-        <main class="max-w-5xl mx-auto w-full px-4 mt-4 flex-1 space-y-6">
-            
-            <!-- SECTION 1: HOME (ABOUT COMPANY & RADIO STRENGTH) -->
-            <div id="view-section-home" class="space-y-6">
-                <!-- RADIO WIDGET PANEL -->
-                <div class="glass-panel rounded-3xl p-4 shadow-lg flex items-center justify-between flex-wrap gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold shadow">
-                            <i class="fa-solid fa-radio text-base"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-extrabold text-xs text-slate-900 tracking-wide uppercase">SANews Radio 96.4 FM</h4>
-                            <p class="text-[11px] text-slate-500">Live Station Broadcast Streaming</p>
-                        </div>
-                    </div>
-                    <audio controls class="h-8 rounded-full border border-slate-200">
-                        <source src="https://s7.alhastream.com/listen/station_35/radio" type="audio/mpeg">
-                        Browser tidak mendukung radio stream.
-                    </audio>
-                </div>
-
-                <!-- ABOUT COMPANY PANEL -->
-                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-slate-900 p-2 shadow-md">
-                                <img src="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" alt="ST Logo" class="w-full h-full object-cover rounded-xl" onerror="this.onerror=null; this.src='https://placehold.co/100/000090/ffffff?text=ST';">
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-extrabold text-slate-900 font-display">SkyTechnology Company</h2>
-                                <span class="text-xs text-blue-600 font-bold flex items-center gap-1.5">
-                                    <i class="fa-solid fa-calendar-day"></i> Didirikan pada 09 January 2025
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        <p>Di tengah revolusi digital yang terus berkembang, SkyTech Company hadir sebagai pelopor inovasi teknologi modern yang berorientasi pada masa depan. Kami membangun ekosistem digital yang cerdas, dinamis, dan terintegrasi untuk menciptakan solusi yang tidak hanya relevan hari ini, tetapi juga siap menghadapi tantangan esok hari.</p>
-                        <p>Kami percaya bahwa kemajuan teknologi harus membawa perubahan nyata. Oleh karena itu, setiap produk dan layanan yang kami kembangkan dirancang dengan standar presisi tinggi, keamanan maksimal, dan efisiensi optimal. Fokus kami adalah menciptakan teknologi yang mampu mempercepat transformasi digital, meningkatkan produktivitas, serta membuka peluang baru tanpa batas.</p>
-                        <p>SkyTech Company menggabungkan inovasi, riset mendalam, dan kreativitas dalam setiap langkah pengembangan. Dengan pendekatan berbasis data dan teknologi terkini seperti Artificial Intelligence, Cloud Infrastructure, dan Automation System, kami membangun fondasi digital yang kuat dan scalable untuk berbagai sektor industri.</p>
-                        <div class="p-4 bg-blue-50/80 border-l-4 border-blue-600 rounded-r-2xl font-semibold text-blue-900 space-y-1">
-                            <p>Kami tidak hanya menciptakan sistem, tetapi membangun masa depan.</p>
-                            <p>Kami tidak hanya mengikuti perkembangan zaman, tetapi memimpin perubahan.</p>
-                        </div>
-                        <p>Dengan visi global dan komitmen terhadap kualitas, SkyTech Company terus bergerak maju untuk menjadi simbol teknologi modern yang inovatif, terpercaya, dan berdampak luas bagi dunia.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 2: ANNOUNCEMENTS -->
-            <div id="view-section-announcements" class="hidden space-y-4">
-                <div class="glass-panel rounded-3xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
-                        <div>
-                            <h3 class="font-extrabold text-base text-slate-900 font-display flex items-center gap-2">
-                                <i class="fa-solid fa-bullhorn text-blue-600"></i>
-                                <span>Official Announcements</span>
-                            </h3>
-                            <p class="text-xs text-slate-500">Pengumuman resmi SkyTechnology Company.</p>
-                        </div>
-                        <button id="admin-add-ann-btn" onclick="openModal('announcement-modal')" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-2xl shadow cursor-pointer">
-                            + Buat Pengumuman
-                        </button>
-                    </div>
-
-                    <div id="announcements-container-list" class="space-y-3"></div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: STAFF DIRECTORY (HIGHSTAFF ONLY) -->
-            <div id="view-section-staff" class="hidden space-y-4">
-                <div class="glass-panel rounded-3xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
-                        <div>
-                            <h3 class="font-extrabold text-base text-slate-900 font-display flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-blue-600"></i>
-                                <span>Staff Directory</span>
-                            </h3>
-                            <p class="text-xs text-slate-500">Daftar jajaran Highstaff resmi.</p>
-                        </div>
-                        <button id="admin-add-staff-btn" onclick="openModal('manage-staff-modal')" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-2xl shadow cursor-pointer">
-                            + Tambah Staff
-                        </button>
-                    </div>
-
-                    <div id="staff-container-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                </div>
-            </div>
-
-            <!-- SECTION 4: RECRUITMENT -->
-            <div id="view-section-recruitment" class="hidden space-y-4">
-                <div class="glass-panel rounded-3xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
-                        <div>
-                            <h3 class="font-extrabold text-base text-slate-900 font-display flex items-center gap-2">
-                                <i class="fa-solid fa-user-plus text-blue-600"></i>
-                                <span>Recruitment Information</span>
-                            </h3>
-                            <p class="text-xs text-slate-500">Pendaftaran & Informasi Komunitas SkyTechnology.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button id="admin-edit-rec-btn" onclick="openEditRecruitmentModal()" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-2xl shadow cursor-pointer">
-                                Edit Info
-                            </button>
-                            <span id="rec-status-badge" class="px-3 py-1 bg-emerald-500/10 text-emerald-600 font-bold text-xs rounded-full border border-emerald-500/20">
-                                OPEN
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4 text-xs">
-                        <div id="rec-notice-box" class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-2xl text-blue-900 font-medium"></div>
-
-                        <div class="p-5 bg-white/60 border border-slate-200/60 rounded-2xl space-y-3">
-                            <h4 class="font-bold text-sm text-slate-900">Syarat menjadi bagian dari SkyTechnology Company</h4>
-                            <ul id="rec-staff-list" class="list-disc list-inside space-y-1.5 text-slate-600 leading-relaxed"></ul>
-                        </div>
-
-                        <!-- LINK DISCORD COMPANY BUTTON -->
-                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-indigo-950/40 border border-indigo-500/30 rounded-2xl text-white">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-xl shrink-0">
-                                    <i class="fa-brands fa-discord"></i>
-                                </div>
-                                <div>
-                                    <h5 class="font-bold text-xs">Discord Resmi SkyTechnology Company</h5>
-                                    <p class="text-[11px] text-indigo-200">Bergabunglah ke server Discord untuk pengajuan wawancara & komunikasi tim.</p>
-                                </div>
-                            </div>
-                            <a href="https://discord.gg/QRUcf7rv2Y" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition text-center flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                                <i class="fa-brands fa-discord"></i> Join Discord
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 5: PARTNERSHIP -->
-            <div id="view-section-partnership" class="hidden space-y-4">
-                <div class="glass-panel rounded-3xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
-                        <div>
-                            <h3 class="font-extrabold text-base text-slate-900 font-display flex items-center gap-2">
-                                <i class="fa-solid fa-handshake-angle text-blue-600"></i>
-                                <span>Official Partnerships</span>
-                            </h3>
-                            <p class="text-xs text-slate-500">Mitra bisnis dan aliansi resmi.</p>
-                        </div>
-                        <button id="admin-add-partner-btn" onclick="openModal('manage-partner-modal')" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-2xl shadow cursor-pointer">
-                            + Tambah Partner
-                        </button>
-                    </div>
-
-                    <div id="partnership-container-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
-                </div>
-            </div>
-
-            <!-- SECTION 6: PROFILE (HALAMAN PROFIL FULL PAGE) -->
-            <div id="view-section-profile" class="hidden space-y-4">
-                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-                    <div class="border-b border-slate-200/60 pb-4">
-                        <h3 class="font-extrabold text-lg text-slate-900 font-display flex items-center gap-2">
-                            <i class="fa-solid fa-user-gear text-blue-600"></i>
-                            <span>Profil Akun Saya</span>
-                        </h3>
-                        <p class="text-xs text-slate-500">Kelola identitas dan foto profil Anda.</p>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row items-center gap-6">
-                        <div class="flex flex-col items-center gap-3">
-                            <div class="w-24 h-24 rounded-full border-4 border-blue-600 overflow-hidden shadow-lg relative group">
-                                <img id="profile-page-avatar" src="https://placehold.co/100/000090/ffffff?text=ST" class="w-full h-full object-cover">
-                            </div>
-                            <label class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold cursor-pointer transition border border-blue-200">
-                                <i class="fa-solid fa-upload"></i> Upload Foto
-                                <input type="file" id="profile-file-input" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
-                            </label>
-                        </div>
-
-                        <form onsubmit="handleSaveProfile(event)" class="flex-1 w-full space-y-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama In-Character (IC Name)</label>
-                                <input type="text" id="profile-name-input" required class="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Role / Sesi Akses</label>
-                                <input type="text" id="profile-role-display" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-blue-700">
-                            </div>
-                            <div class="flex items-center gap-3 pt-2">
-                                <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs shadow cursor-pointer">
-                                    Simpan Perubahan
-                                </button>
-                                <button type="button" onclick="handleLogout()" class="px-6 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs cursor-pointer">
-                                    Logout
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- FLOATING BOTTOM NAVIGATION BAR (DOCK STYLE) -->
-        <div class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 px-2 sm:px-4 w-full max-w-xl">
-            <div class="glass-bottom-bar rounded-full p-1.5 sm:p-2 flex items-center justify-between relative shadow-2xl">
-                <div id="nav-slider" class="absolute top-1.5 bottom-1.5 rounded-full z-0" style="width: 50px; transform: translateX(0px);"></div>
-
-                <button id="nav-tab-home" onclick="switchAppTab('home')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-white font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-house"></i>
-                    <span class="text-[9px] sm:text-xs">Home</span>
-                </button>
-                <button id="nav-tab-announcements" onclick="switchAppTab('announcements')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-slate-600 font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-bullhorn"></i>
-                    <span class="text-[9px] sm:text-xs">News</span>
-                </button>
-                <button id="nav-tab-staff" onclick="switchAppTab('staff')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-slate-600 font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-users-gear"></i>
-                    <span class="text-[9px] sm:text-xs">Staff</span>
-                </button>
-                <button id="nav-tab-recruitment" onclick="switchAppTab('recruitment')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-slate-600 font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <span class="text-[9px] sm:text-xs">Join</span>
-                </button>
-                <button id="nav-tab-partnership" onclick="switchAppTab('partnership')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-slate-600 font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-handshake-angle"></i>
-                    <span class="text-[9px] sm:text-xs">Partner</span>
-                </button>
-                <button id="nav-tab-profile" onclick="switchAppTab('profile')" class="nav-pill-item relative z-10 flex-1 py-1.5 sm:py-2 text-slate-600 font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-user-gear"></i>
-                    <span class="text-[9px] sm:text-xs">Profil</span>
-                </button>
-
-                <!-- THEME SELECTOR BUTTON & DROPDOWN (RESTRICTED TO ADMIN/HIGHSTAFF ONLY) -->
-                <div id="admin-theme-selector" class="hidden relative z-50 ml-0.5 sm:ml-1 pl-1 border-l border-slate-300/40">
-                    <button type="button" onclick="toggleThemeMenu(event)" title="Pilih Tema Tampilan (Admin)" class="w-8 h-8 sm:w-9 sm:h-9 bg-white/90 hover:bg-white text-slate-700 rounded-full transition cursor-pointer shadow-md border border-white/80 flex items-center justify-center shrink-0">
-                        <i id="theme-icon-indicator" class="fa-solid fa-palette text-blue-600 text-xs sm:text-sm"></i>
-                    </button>
-                    <div id="theme-menu-popup" class="hidden absolute bottom-14 right-0 w-44 sm:w-48 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 text-xs space-y-1">
-                        <button type="button" onclick="changeTheme('default', true)" class="w-full text-left px-3 py-2 hover:bg-blue-50 rounded-xl font-medium flex items-center gap-2 text-slate-800 transition">
-                            <i class="fa-solid fa-circle text-blue-500 text-[10px]"></i> Default Sky AI
-                        </button>
-                        <button type="button" onclick="changeTheme('christmas', true)" class="w-full text-left px-3 py-2 hover:bg-emerald-50 rounded-xl font-medium flex items-center gap-2 text-slate-800 transition">
-                            <i class="fa-solid fa-tree text-emerald-600 text-[10px]"></i> Tema Natal
-                        </button>
-                        <button type="button" onclick="changeTheme('islamic', true)" class="w-full text-left px-3 py-2 hover:bg-amber-50 rounded-xl font-medium flex items-center gap-2 text-slate-800 transition">
-                            <i class="fa-solid fa-moon text-amber-500 text-[10px]"></i> Tema Lebaran
-                        </button>
-                        <button type="button" onclick="changeTheme('agustus', true)" class="w-full text-left px-3 py-2 hover:bg-red-50 rounded-xl font-medium flex items-center gap-2 text-slate-800 transition">
-                            <i class="fa-solid fa-flag text-red-600 text-[10px]"></i> Tema 17 Agustus
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- FLOATING CHATBOX WIDGET (ALWAYS AVAILABLE) -->
-    <div id="floating-chatbox" class="fixed bottom-24 sm:bottom-28 right-2 sm:right-4 z-40 w-[calc(100vw-1rem)] sm:w-96 max-w-sm glass-panel rounded-3xl shadow-2xl transition-all duration-300 hidden">
-        <div class="p-3 border-b border-slate-200/60 flex items-center justify-between bg-blue-600 text-white rounded-t-3xl">
-            <div class="flex items-center gap-2 font-bold text-xs">
-                <i class="fa-solid fa-comments"></i>
-                <span class="no-adapt">Chatbox Komunitas</span>
-            </div>
-            <div class="flex items-center gap-1">
-                <button onclick="toggleChatExpand()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i id="chat-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
-                <button onclick="toggleChatbox()" class="p-1 hover:bg-white/20 rounded text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
-
-        <div id="chat-widget-body" class="p-3 space-y-3">
-            <div id="chat-messages-container" class="h-56 overflow-y-auto space-y-2 custom-scrollbar pr-1"></div>
-
-            <!-- EXPANDED CATEGORIZED EMOJI PICKER POPUP -->
-            <div id="chat-emoji-picker" class="hidden p-3 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2">
-                <div class="flex border-b border-slate-100 pb-1 text-[11px] font-bold gap-2 text-slate-500">
-                    <span onclick="switchEmojiTab('pop')" class="cursor-pointer hover:text-blue-600">Populer</span>
-                    <span onclick="switchEmojiTab('face')" class="cursor-pointer hover:text-blue-600">Wajah</span>
-                    <span onclick="switchEmojiTab('hand')" class="cursor-pointer hover:text-blue-600">Tangan</span>
-                    <span onclick="switchEmojiTab('sym')" class="cursor-pointer hover:text-blue-600">Simbol</span>
-                </div>
-                <div id="emoji-grid-box" class="grid grid-cols-7 gap-1 text-center text-base max-h-32 overflow-y-auto custom-scrollbar"></div>
-            </div>
-
-            <div class="flex items-center gap-2 pt-1 border-t border-slate-200/60">
-                <button onclick="toggleEmojiPicker()" class="p-2 text-slate-500 hover:text-blue-600 text-xs"><i class="fa-regular fa-face-smile"></i></button>
-                <input type="text" id="chat-input-text" placeholder="Tulis pesan..." onkeypress="if(event.key==='Enter') sendChatMessage()" class="flex-1 min-w-0 bg-white/80 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none">
-                <button onclick="sendChatMessage()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0">Kirim</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOGGLE CHATBOX FLOATING BUTTON (ALWAYS VISIBLE PUBLICLY) -->
-    <button onclick="toggleChatbox()" id="chat-trigger-btn" class="hidden fixed bottom-16 sm:bottom-20 right-3 sm:right-4 z-30 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transition transform hover:scale-110">
-        <i class="fa-solid fa-comments text-base sm:text-lg"></i>
-        <!-- RED DOT NOTIFICATION INDICATOR -->
-        <span id="chat-red-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-ping"></span>
-        <span id="chat-red-dot" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></span>
-    </button>
-
-    <!-- ======================================================== -->
-    <!-- MODALS SECTION                                           -->
-    <!-- ======================================================== -->
-    
-    <!-- MODAL POPUP ROLE MANAGEMENT (KHUSUS HIGHSTAFF/ADMIN) -->
-    <div id="role-management-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('role-management-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Ubah Role User</h3>
-            <p class="text-xs text-slate-500">Ubah hak akses untuk <span id="target-role-username" class="font-bold text-blue-600"></span></p>
-            
-            <div class="space-y-2 pt-2">
-                <button onclick="applyNewRoleToTarget('Highstaff')" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-crown"></i> Highstaff (Full Admin Access)
-                </button>
-                <button onclick="applyNewRoleToTarget('Staff')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-user-shield"></i> Staff (Hijau Indicator)
-                </button>
-                <button onclick="applyNewRoleToTarget('Member')" class="w-full py-2.5 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-user"></i> Member (Pengguna Biasa)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="announcement-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('announcement-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Buat Pengumuman</h3>
-            <form onsubmit="handleSaveAnnouncement(event)" class="space-y-3">
-                <input type="text" id="ann-title-input" placeholder="Judul Pengumuman" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <textarea id="ann-content-input" placeholder="Isi Pengumuman" rows="4" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Publikasikan</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="manage-staff-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('manage-staff-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Highstaff</h3>
-            <form onsubmit="handleSaveStaff(event)" class="space-y-3">
-                <input type="text" id="staff-name-input" placeholder="Nama Lengkap / Username" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <input type="text" id="staff-role-input" value="Highstaff" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-blue-700">
-                <input type="text" id="staff-desc-input" placeholder="Deskripsi Singkat" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <input type="text" id="staff-avatar-input" placeholder="URL Foto Profil" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Highstaff</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="edit-rec-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('edit-rec-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Edit Informasi Rekrutmen</h3>
-            <form onsubmit="handleSaveRecruitment(event)" class="space-y-3">
-                <select id="rec-status-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                    <option value="OPEN">RECRUITMENT OPEN</option>
-                    <option value="CLOSED">RECRUITMENT CLOSED</option>
-                </select>
-                <textarea id="rec-notice-input" placeholder="Pemberitahuan Umum" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <textarea id="rec-staff-reqs-input" placeholder="Syarat menjadi bagian dari SkyTechnology Company (1 per baris)" rows="4" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Rekrutmen</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="manage-partner-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeModal('manage-partner-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="font-bold text-base text-slate-900 font-display">Tambah Partner</h3>
-            <form onsubmit="handleSavePartner(event)" class="space-y-3">
-                <input type="text" id="part-name-input" placeholder="Nama Partner / Brand" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <select id="part-cat-input" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                    <option value="Community">Community</option>
-                    <option value="Company">Company</option>
-                    <option value="FnG">FnG</option>
-                    <option value="Shop">Shop</option>
-                    <option value="Farm">Farm</option>
-                </select>
-                <textarea id="part-desc-input" placeholder="Deskripsi Singkat" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Logo Partner (Upload/URL)</label>
-                    <input type="file" id="part-logo-file" accept="image/*" onchange="handlePartnerLogoUpload(event)" class="w-full text-xs text-slate-500 mb-1">
-                    <input type="text" id="part-logo-input" placeholder="Atau Paste URL Logo" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
+                  <h3 class="text-sm font-semibold text-white">SANews Radio 96.4 FM</h3>
+                  <p class="text-xs text-slate-400">Live Station Broadcast</p>
                 </div>
-                <input type="text" id="part-link-input" placeholder="URL Website Partner" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow cursor-pointer">Simpan Partner</button>
-            </form>
+              </div>
+              <audio controls class="w-full h-9 rounded-lg">
+                <source src="https://s7.alhastream.com/listen/station_35/radio" type="audio/mpeg" />
+              </audio>
+            </div>
+          </div>
         </div>
+        <div id="published-canvas-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      </section>
+
+      <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+          <div class="text-center space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Tentang Perusahaan</p>
+            <h2 id="about-title" class="text-2xl sm:text-3xl font-bold text-[#0A192F]">SkyTechnology Company</h2>
+          </div>
+          <div id="about-body" class="text-slate-600 text-sm sm:text-base leading-relaxed space-y-4 text-justify">
+            <p>SkyTechnology Company adalah perusahaan yang didirikan pada tanggal 9 Januari 2025 oleh Frederick Jhonatan. Awal mula berdirinya SkyTechnology Company didorong oleh tekad kuat Frederick untuk membangun bisnis layanan terintegrasi dari nol sebuah usaha yang mampu menghadirkan solusi nyata sekaligus membuka lapangan pekerjaan bagi banyak orang di kota ini.</p>
+            <p>Pada masa awal, Frederick berjuang seorang diri dengan mengambil berbagai proyek kecil untuk membuktikan bahwa hasil kerjanya dapat dipercaya. Berkat kegigihan yang luar biasa, ia terus berupaya memajukan perusahaan ini hingga akhirnya mampu berdiri tegak dan berkembang menjadi perusahaan besar, sejajar dengan perusahaan-perusahaan ternama lainnya.</p>
+            <p>Seiring dengan pertumbuhan dan perkembangannya, SkyTechnology Company memperluas cakupan bisnis utamanya ke bidang Pemasaran, Periklanan, Otomotif, serta Desain Interior &amp; Eksterior, guna memenuhi beragam kebutuhan klien maupun industri dalam satu atap. Untuk mendukung seluruh operasional tersebut serta memudahkan akses bagi pelanggan dan mitra, kantor pusat kami ditempatkan di Rosemont Avenue sebuah lokasi yang sangat strategis dan mudah dijangkau dari berbagai penjuru kota.</p>
+            <p>Hal ini membantu tim kami dalam menjalankan kegiatan operasional sehari-hari dengan lancar, sembari terus membangun kepercayaan dan memberikan hasil yang memuaskan bagi semua pihak.</p>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- OFFICIAL FIREBASE FIRESTORE REAL-TIME PUBLIC ENGINE -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- PAGE: PRODUCTS -->
+    <div id="page-products" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Our Solutions</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Products</h1>
+          <p class="text-xs text-slate-500 mt-1">Seluruh produk kami tersedia secara gratis tanpa biaya sepersenpun. Login terlebih dahulu untuk melakukan order.</p>
+        </div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6"></div>
+      </div>
+    </div>
 
-        // OFFICIAL USER FIREBASE CONFIG (PROJECT: stforum-28104)
-        const firebaseConfig = {
-            apiKey: "AIzaSyB1k9BPXTiJRFxVz3_Mylh-8X_u4uixeAo",
-            authDomain: "stforum-28104.firebaseapp.com",
-            projectId: "stforum-28104",
-            storageBucket: "stforum-28104.firebasestorage.app",
-            messagingSenderId: "12012958397",
-            appId: "1:12012958397:web:e3f3814c215b777f6afdd4",
-            measurementId: "G-JQFHZY43ZY"
-        };
+    <!-- PAGE: MULTI-STEP ORDER FORM -->
+    <div id="page-order" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Formulir Order</p>
+            <h1 id="order-product-title" class="text-2xl sm:text-3xl font-bold text-[#0A192F] mt-1">Order Produk</h1>
+          </div>
+          <button type="button" onclick="navigateTo('products')" class="text-xs font-semibold text-slate-500 hover:text-[#0A192F]">← Kembali</button>
+        </div>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-semibold">
+          <div id="step-ind-1" class="py-2 rounded-xl bg-[#0A192F] text-white">1. Produk</div>
+          <div id="step-ind-2" class="py-2 rounded-xl bg-slate-200 text-slate-600">2. Akun</div>
+          <div id="step-ind-3" class="py-2 rounded-xl bg-slate-200 text-slate-600">3. Server</div>
+          <div id="step-ind-4" class="py-2 rounded-xl bg-slate-200 text-slate-600">4. Selesai</div>
+        </div>
 
-        // Firestore Helper References
-        const publicColl = (name) => collection(db, 'skytechnology', 'public_data', name);
-        const publicDoc = (name, id) => doc(db, 'skytechnology', 'public_data', name, id);
+        <form id="order-multistep-form" onsubmit="submitOrderForm(event)" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div id="order-step-1" class="order-step space-y-4">
+            <h2 class="font-bold text-base text-[#0A192F]">Konfirmasi Produk</h2>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="text-xs text-slate-500">Produk dipilih</p>
+              <p id="order-summary-prod" class="font-bold text-[#0A192F] text-sm"></p>
+              <p class="text-xs text-emerald-700 font-semibold pt-1">Gratis — tanpa biaya sepersenpun</p>
+            </div>
+            <button type="button" onclick="goOrderStep(2)" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Lanjut ke Data Discord →</button>
+          </div>
 
-        // Anonymous Auth Login to allow public read/write
-        async function initAuth() {
-            try {
-                await signInAnonymously(auth);
-            } catch (err) {
-                console.warn("Auth note:", err);
-            }
-        }
+          <div id="order-step-2" class="order-step hidden space-y-4">
+            <h2 class="font-bold text-base text-[#0A192F]">Data Akun Anda</h2>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Username Discord</label>
+                <input id="ord-discord-user" type="text" required placeholder="Contoh: skytech_user" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                <input id="ord-email" type="email" required placeholder="nama@email.com" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button type="button" onclick="goOrderStep(1)" class="px-5 py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">← Kembali</button>
+              <button type="button" onclick="goOrderStep(3)" class="glass-btn flex-1 py-3 rounded-xl text-sm font-semibold">Lanjut ke Data Server →</button>
+            </div>
+          </div>
 
-        // REAL-TIME FIRESTORE LISTENERS
-        function setupRealtimeListeners() {
-            // Safe initialization for global arrays
-            if (!Array.isArray(window.localChatHistory)) window.localChatHistory = [];
-            if (!Array.isArray(window.announcementsList)) window.announcementsList = [];
-            if (!Array.isArray(window.staffMembersList)) window.staffMembersList = [];
-            if (!Array.isArray(window.partnershipsList)) window.partnershipsList = [];
-            if (typeof window.userRolesMap !== 'object') window.userRolesMap = {};
+          <div id="order-step-3" class="order-step hidden space-y-4">
+            <h2 class="font-bold text-base text-[#0A192F]">Informasi Server Discord</h2>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Server Discord</label>
+                <input id="ord-server-name" type="text" required placeholder="Nama server Discord Anda" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Link Server Discord</label>
+                <input id="ord-server-link" type="url" required placeholder="https://discord.gg/..." class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button type="button" onclick="goOrderStep(2)" class="px-5 py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">← Kembali</button>
+              <button type="button" onclick="goOrderStep(4)" class="glass-btn flex-1 py-3 rounded-xl text-sm font-semibold">Tinjau Pesanan →</button>
+            </div>
+          </div>
 
-            // 1. Global Theme Listener (Synchronized across all users)
-            onSnapshot(publicDoc('settings', 'global_theme'), (snapshot) => {
-                if (snapshot.exists()) {
-                    const themeName = snapshot.data().theme;
-                    if (themeName && typeof window.applyThemeUI === 'function') {
-                        window.applyThemeUI(themeName);
-                    }
-                }
-            }, (err) => console.error("Theme listener error:", err));
+          <div id="order-step-4" class="order-step hidden space-y-4">
+            <h2 class="font-bold text-base text-[#0A192F]">Konfirmasi &amp; Kirim Order</h2>
+            <div id="order-review-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5"></div>
+            <div class="flex gap-3">
+              <button type="button" onclick="goOrderStep(3)" class="px-5 py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">← Kembali</button>
+              <button type="submit" class="glass-btn flex-1 py-3 rounded-xl text-sm font-semibold">Kirim Order</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
 
-            // 2. Dynamic User Roles Listener
-            onSnapshot(publicColl('user_roles'), (snapshot) => {
-                const map = {};
-                snapshot.forEach(d => {
-                    map[d.id] = d.data().role;
-                });
-                window.userRolesMap = map;
+    <!-- PAGE: UNDER REVIEW -->
+    <div id="page-under-review" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-amber-600">Status Pesanan</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Under Review</h1>
+          <p class="text-xs text-slate-500 mt-1">Daftar pesanan Anda yang sedang ditinjau oleh admin SkyTechnology Company.</p>
+        </div>
+        <div id="under-review-list" class="space-y-4"></div>
+      </div>
+    </div>
 
-                // Sync current user role if updated remotely
-                if (window.currentUser && map[window.currentUser.username]) {
-                    window.currentUser.role = map[window.currentUser.username];
-                    if (typeof window.syncPermissionsUI === 'function') window.syncPermissionsUI();
-                }
+    <!-- PAGE: YOUR APP -->
+    <div id="page-your-app" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600">Aplikasi Aktif</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Your App</h1>
+          <p class="text-xs text-slate-500 mt-1">Daftar produk dan bot Anda yang sudah di-ACC oleh admin.</p>
+        </div>
+        <div id="your-app-list" class="space-y-4"></div>
+      </div>
+    </div>
 
-                if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
-            }, (err) => console.error("User roles listener error:", err));
+    <!-- PAGE: SERVICES -->
+    <div id="page-services" class="page-view hidden py-16 bg-white flex-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Services</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Our Services</h1>
+        </div>
+        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </div>
 
-            // 3. Chatbox Listener (Instant Chat Update across all devices)
-            onSnapshot(publicColl('chats'), (snapshot) => {
-                const chats = [];
-                snapshot.forEach(d => {
-                    chats.push({ id: d.id, ...d.data() });
-                });
-                chats.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-                
-                const prevLength = Array.isArray(window.localChatHistory) ? window.localChatHistory.length : 0;
-                const isNew = chats.length > prevLength;
-                window.localChatHistory = chats;
-                
-                if (typeof window.renderChatMessages === 'function') {
-                    window.renderChatMessages();
-                }
-                if (isNew && typeof window.triggerChatNotification === 'function') {
-                    window.triggerChatNotification();
-                }
-            }, (err) => console.error("Chat listener error:", err));
+    <!-- PAGE: STRUCTURE -->
+    <div id="page-structure" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Organization</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Company Structure</h1>
+        </div>
+        <div id="structure-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </div>
 
-            // 4. Official Announcements Listener
-            onSnapshot(publicColl('announcements'), (snapshot) => {
-                const anns = [];
-                snapshot.forEach(d => {
-                    anns.push({ id: d.id, ...d.data() });
-                });
-                anns.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-                window.announcementsList = anns;
-                if (typeof window.renderAnnouncements === 'function') {
-                    window.renderAnnouncements();
-                }
-            }, (err) => console.error("Announcements listener error:", err));
+    <!-- PAGE: OUR PARTNERSHIP -->
+    <div id="page-partnerships" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Alliances</p>
+            <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Our Partnership</h1>
+            <p class="text-xs text-slate-500 mt-1">Perusahaan dan komunitas resmi yang bekerja sama dengan SkyTechnology Company.</p>
+          </div>
+          <button type="button" onclick="navigateTo('request-partnership')" class="glass-btn px-5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-handshake"></i> Request Partnership
+          </button>
+        </div>
+        <div id="partners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 text-sm text-slate-400">Memuat daftar partner...</div>
+        </div>
+      </div>
+    </div>
 
-            // 5. Staff Directory Listener
-            onSnapshot(publicColl('staff'), (snapshot) => {
-                const staff = [];
-                snapshot.forEach(d => {
-                    staff.push({ id: d.id, ...d.data() });
-                });
-                window.staffMembersList = staff;
-                if (typeof window.renderStaff === 'function') {
-                    window.renderStaff();
-                }
-            }, (err) => console.error("Staff listener error:", err));
+    <!-- PAGE: REQUEST PARTNERSHIP (FULL-PAGE TAB) -->
+    <div id="page-request-partnership" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Alliances</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-[#0A192F] mt-1">Request Partnership</h1>
+            <p class="text-xs text-slate-500 mt-1">Ajukan kerja sama bersama SkyTechnology Company. Pengajuan akan masuk ke Admin Dashboard.</p>
+          </div>
+          <button type="button" onclick="navigateTo('partnerships')" class="text-xs font-semibold text-slate-500 hover:text-[#0A192F] shrink-0">← Kembali</button>
+        </div>
 
-            // 6. Recruitment Data Listener
-            onSnapshot(publicDoc('settings', 'recruitment'), (snapshot) => {
-                if (snapshot.exists()) {
-                    window.recruitmentData = snapshot.data();
-                    if (typeof window.renderRecruitment === 'function') {
-                        window.renderRecruitment();
-                    }
-                }
-            }, (err) => console.error("Recruitment listener error:", err));
+        <form onsubmit="submitPartnershipRequest(event)" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+              <input id="req-pt-name" type="text" required placeholder="Nama Anda" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="req-pt-email" type="email" required placeholder="nama@email.com" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Username Discord</label>
+              <input id="req-pt-discord" type="text" required placeholder="Contoh: skytech_user" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Company / Community</label>
+              <input id="req-pt-company" type="text" required placeholder="Nama perusahaan atau komunitas" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
+            <select id="req-pt-type" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:border-blue-600">
+              <option value="Company">Company</option>
+              <option value="Community">Community</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Penjelasan</label>
+            <textarea id="req-pt-reason" rows="4" required placeholder="Jelaskan kenapa ingin partnership bersama SkyTechnology Company..." class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
+          </div>
+          <button type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Kirim Request Partnership</button>
+        </form>
+      </div>
+    </div>
 
-            // 7. Partnerships Listener
-            onSnapshot(publicColl('partners'), (snapshot) => {
-                const partners = [];
-                snapshot.forEach(d => {
-                    partners.push({ id: d.id, ...d.data() });
-                });
-                window.partnershipsList = partners;
-                if (typeof window.renderPartners === 'function') {
-                    window.renderPartners();
-                }
-            }, (err) => console.error("Partners listener error:", err));
-        }
+    <!-- PAGE: INFORMATION -->
+    <div id="page-information" class="page-view hidden py-16 bg-slate-50 flex-1">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Information</p>
+          <h1 class="text-3xl font-bold text-[#0A192F] mt-1">Official Announcements</h1>
+        </div>
+        <div id="announcements-list" class="space-y-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-400">Memuat pengumuman...</div>
+        </div>
+      </div>
+    </div>
 
-        // GLOBAL FIRESTORE MUTATION FUNCTIONS
-        window.changeThemeGlobal = async function(themeName) {
-            window.applyThemeUI(themeName);
-            localStorage.setItem('sky_theme', themeName);
-            try {
-                await setDoc(publicDoc('settings', 'global_theme'), { theme: themeName, updated_at: new Date().toISOString() }, { merge: true });
-            } catch(e) { console.error("Error updating theme:", e); }
-        };
+    <!-- PAGE: RECRUITMENT -->
+    <div id="page-recruitment" class="page-view hidden py-16 bg-white flex-1">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <h1 class="text-3xl font-bold text-[#0A192F]">Recruitment</h1>
+          <span id="rec-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">OPEN</span>
+        </div>
+        <p id="rec-notice" class="text-sm text-slate-600 leading-relaxed">Rekrutmen resmi sedang dibuka.</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3">
+          <h2 class="font-bold text-sm text-[#0A192F]">Persyaratan</h2>
+          <ul id="rec-reqs" class="list-disc list-inside text-sm text-slate-600 space-y-2"></ul>
+        </div>
+        <a id="rec-discord-btn" href="https://bit.ly/STCo" target="_blank" rel="noopener" class="glass-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold">
+          <i class="fa-brands fa-discord"></i> Daftar via Discord
+        </a>
+      </div>
+    </div>
 
-        window.updateUserRolePublic = async function(targetUsername, newRole) {
-            try {
-                await setDoc(publicDoc('user_roles', targetUsername), { role: newRole, updated_at: new Date().toISOString() }, { merge: true });
-            } catch(e) { console.error("Error updating user role:", e); }
-        };
+    <!-- PAGE: FULL-SCREEN SPLIT LOGIN & REGISTER -->
+    <div id="page-login" class="page-view hidden flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+      <div class="hidden lg:flex bg-[#0A192F] text-white p-10 sm:p-16 flex-col justify-between">
+        <div>
+          <img src="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" alt="Logo" class="w-14 h-14 rounded-2xl object-cover mb-5" />
+          <p class="text-xs uppercase tracking-[0.2em] text-blue-300 font-semibold">SkyTechnology Company</p>
+        </div>
+        <div class="my-8 space-y-5 flex flex-col items-start">
+          <div class="relative flex flex-col items-center">
+            <div class="mb-2 inline-flex items-center gap-2 bg-white text-[#0A192F] px-4 py-2 rounded-2xl rounded-bl-sm shadow-lg text-xs font-bold">
+              <i class="fa-solid fa-comment-dots text-blue-600"></i>
+              <span id="wib-greeting-text">Halo! Selamat Malam</span>
+            </div>
+            <div id="three-login-wave-container" class="w-56 h-48"></div>
+            <p class="text-xs font-semibold text-blue-200 mt-1">Frederick Jhonatan <span class="text-slate-400 font-normal">(Sang CEO Technology)</span></p>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Beyond Innovation.<br/>Beyond Technology.<br/>Beyond Limits.</h1>
+          <p class="text-sm text-slate-300 max-w-md leading-relaxed">Masuk untuk mengakses akun Anda dan terhubung dengan layanan resmi SkyTechnology Company.</p>
+        </div>
+        <p class="text-xs text-slate-500">© 2026 SkyTechnology Company</p>
+      </div>
 
-        window.sendChatMessagePublic = async function(text) {
-            const senderName = window.currentUser ? window.currentUser.username : 'Guest User';
-            const senderRole = window.currentUser ? window.currentUser.role : 'Member';
-            
-            // Menggunakan avatar user (baik URL publik maupun Base64 hasil kompresi ringan)
-            let senderAvatar = window.currentUser && window.currentUser.avatar_url 
-                ? window.currentUser.avatar_url 
-                : 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
+      <div class="bg-white p-10 sm:p-16 flex items-center justify-center">
+        <div class="w-full max-w-md space-y-6">
+          <div id="login-form-view" class="space-y-5">
+            <div>
+              <h2 class="text-2xl font-bold text-[#0A192F]">Masuk Akun</h2>
+              <p class="text-xs text-slate-500 mt-1">Masukkan email dan password Anda untuk melanjutkan.</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <input id="login-email" type="email" required oninput="resetLoginMascot()" placeholder="Email" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              <input id="login-password" type="password" required oninput="resetLoginMascot()" placeholder="Password" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              <label class="flex items-center gap-2 text-xs text-slate-600">
+                <input id="login-remember" type="checkbox" checked class="rounded border-slate-300" /> Remember Me
+              </label>
+              <button type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Login</button>
+            </form>
+            <p class="text-xs text-slate-500 text-center">
+              Belum mempunyai akun? <button type="button" onclick="switchAuthView('register')" class="text-blue-700 font-semibold hover:underline">Daftar sekarang.</button>
+            </p>
+          </div>
 
-            // Jaga-jaga jika masih ada data lama yang melebihi batas 500KB
-            if (senderAvatar.length > 500000) {
-                senderAvatar = 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(senderName);
-            }
+          <div id="register-form-view" class="hidden space-y-5">
+            <div>
+              <h2 class="text-2xl font-bold text-[#0A192F]">Daftar Akun Baru</h2>
+              <p class="text-xs text-slate-500 mt-1">Lengkapi data di bawah ini untuk membuat akun baru.</p>
+            </div>
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+              <input id="reg-name" type="text" required placeholder="Nama Lengkap" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              <input id="reg-email" type="email" required placeholder="Email" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              <input id="reg-password" type="password" required minlength="8" oninput="updateThreeStrength(this.value)" placeholder="Password (min. 8 karakter)" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
+              <div>
+                <div id="three-pw-container" class="w-full h-24 rounded-xl bg-[#0A192F] border border-slate-200 overflow-hidden"></div>
+                <p id="pw-strength-label" class="text-xs text-slate-600 mt-1.5 font-medium"></p>
+              </div>
+              <button type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Daftar</button>
+            </form>
+            <p class="text-xs text-slate-500 text-center">
+              Sudah punya akun? <button type="button" onclick="switchAuthView('login')" class="text-blue-700 font-semibold hover:underline">Kembali ke Login</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
 
-            const newMsg = {
-                id: 'temp-' + Date.now(),
-                username: senderName,
-                role: senderRole,
-                avatar_url: senderAvatar,
-                message: text,
-                reactions: {},
-                created_at: new Date().toISOString()
-            };
+  </main>
 
-            // OPTIMISTIC UPDATE (Langsung tampilkan di UI pengirim)
-            if (!Array.isArray(window.localChatHistory)) window.localChatHistory = [];
-            window.localChatHistory.push(newMsg);
-            if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
+  <!-- REQUEST PARTNERSHIP MODAL -->
+  <div id="partnership-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 relative shadow-2xl">
+      <button type="button" onclick="closePartnershipModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div>
+        <h2 class="text-xl font-bold text-[#0A192F]">Request Partnership</h2>
+        <p class="text-xs text-slate-500 mt-1">Ajukan kerja sama bersama SkyTechnology Company. Pengajuan akan masuk ke Admin Dashboard.</p>
+      </div>
+      <form onsubmit="submitPartnershipRequest(event)" class="space-y-3.5">
+        <input id="req-pt-name" type="text" required placeholder="Nama Lengkap" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
+        <input id="req-pt-email" type="email" required placeholder="Email" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
+        <input id="req-pt-discord" type="text" required placeholder="Username Discord" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
+        <input id="req-pt-company" type="text" required placeholder="Nama Company / Community" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Business Type</label>
+          <select id="req-pt-type" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs bg-white focus:outline-none focus:border-blue-600">
+            <option value="Company">Company</option>
+            <option value="Community">Community</option>
+          </select>
+        </div>
+        <textarea id="req-pt-reason" rows="3" required placeholder="Penjelasan kenapa ingin partnership bersama SkyTechnology Company..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600"></textarea>
+        <button type="submit" class="glass-btn w-full py-3 rounded-xl text-xs font-semibold">Kirim Request Partnership</button>
+      </form>
+    </div>
+  </div>
 
-            try {
-                // Hapus temporary id saat kirim ke Firestore
-                const { id, ...payload } = newMsg;
-                await addDoc(publicColl('chats'), payload);
-            } catch(e) { 
-                console.error("Error sending chat to Firestore:", e); 
-            }
-        };
+  <!-- PRODUCT DETAIL & RATING MODAL -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 relative shadow-2xl">
+      <button type="button" onclick="closeProductDetail()" class="absolute top-5 right-5 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="space-y-2 pr-8">
+        <span class="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Gratis • Tanpa Biaya</span>
+        <h2 id="pd-name" class="text-2xl font-bold text-[#0A192F]"></h2>
+        <p id="pd-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#0A192F]">Fitur Utama</h3>
+          <ul id="pd-features" class="list-disc list-inside text-xs text-slate-600 space-y-1"></ul>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#0A192F]">Daftar Command</h3>
+          <ul id="pd-commands" class="text-xs text-slate-600 space-y-1 font-mono"></ul>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+        <button id="pd-order-btn" type="button" class="glass-btn px-6 py-2.5 rounded-xl text-xs font-semibold">Order Gratis — Tanpa Biaya</button>
+        <button id="pd-like-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-2">
+          <i class="fa-regular fa-heart text-rose-500"></i> <span id="pd-like-count">0</span> Suka
+        </button>
+      </div>
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h3 class="font-bold text-sm text-[#0A192F]">Rating &amp; Ulasan Customer</h3>
+        <form onsubmit="submitProductReview(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="rev-author" type="text" required placeholder="Nama Anda" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600" />
+            <select id="rev-rating" class="border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+              <option value="2">★★☆☆☆ (2/5)</option>
+              <option value="1">★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+          <textarea id="rev-comment" rows="2" required placeholder="Tulis ulasan Anda..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600"></textarea>
+          <button type="submit" class="px-4 py-2 bg-[#0A192F] text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition">Kirim Rating</button>
+        </form>
+        <div id="pd-reviews-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
 
-        window.addReactionPublic = async function(chatId, emoji) {
-            const chat = (window.localChatHistory || []).find(c => c.id === chatId);
-            if (!chat) return;
-            const reactions = chat.reactions || {};
-            reactions[emoji] = (reactions[emoji] || 0) + 1;
-            try {
-                await updateDoc(publicDoc('chats', chatId), { reactions });
-            } catch(e) { console.error("Error adding reaction:", e); }
-        };
+  <!-- MINIMAL FOOTER -->
+  <footer id="site-footer" class="bg-[#0A192F] text-slate-300 py-10 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-sm">
+        <div class="flex items-center gap-3">
+          <img id="footer-logo" src="https://www.upload.ee/image/19692241/STCOMPANYLOGO.png" alt="Logo" class="w-8 h-8 rounded-lg object-cover" />
+          <span class="font-heading font-bold text-white text-sm">SkyTechnology Company</span>
+        </div>
+        <p id="footer-desc" class="text-xs text-slate-400">Beyond Innovation. Beyond Technology. Beyond Limits.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-xs">
+        <button type="button" onclick="navigateTo('home')" class="hover:text-white transition">Home</button>
+        <button type="button" onclick="navigateTo('products')" class="hover:text-white transition">Products</button>
+        <button type="button" onclick="navigateTo('services')" class="hover:text-white transition">Service</button>
+        <button type="button" onclick="navigateTo('structure')" class="hover:text-white transition">Structure</button>
+        <button type="button" onclick="navigateTo('partnerships')" class="hover:text-white transition">Our Partnership</button>
+        <a id="footer-discord-btn" href="https://bit.ly/STCo" target="_blank" rel="noopener" class="glass-btn px-4 py-2 rounded-xl inline-flex items-center gap-2 text-white">
+          <i class="fa-brands fa-discord"></i> Discord
+        </a>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pt-5 border-t border-white/10 text-[11px] text-slate-500">
+      <span id="footer-copy">© 2026 SkyTechnology Company. All rights reserved.</span>
+    </div>
+  </footer>
 
-        window.saveAnnouncementPublic = async function(title, content) {
-            try {
-                await addDoc(publicColl('announcements'), {
-                    title,
-                    content,
-                    created_at: new Date().toISOString()
-                });
-            } catch(e) { console.error("Error adding announcement:", e); }
-        };
+  <!-- FLOATING CEO 3D CHARACTER WIDGET (VISIBLE ON NON-LOGIN TABS) -->
+  <div id="ceo-floating-widget" class="hidden fixed bottom-4 right-4 z-30 flex flex-col items-end pointer-events-none">
+    <div class="mb-1.5 bg-white border border-slate-200 text-[#0A192F] px-3 py-1.5 rounded-2xl rounded-br-sm shadow-lg text-[11px] font-bold flex items-center gap-1.5 pointer-events-auto">
+      <i class="fa-solid fa-comment-dots text-blue-600"></i>
+      <span id="ceo-widget-greeting">Halo! Selamat Malam</span>
+    </div>
+    <div class="bg-[#0A192F]/95 border border-white/15 rounded-2xl p-2 shadow-2xl flex flex-col items-center pointer-events-auto">
+      <div id="three-widget-container" class="w-24 h-24"></div>
+      <p class="text-[10px] font-bold text-white leading-tight">Frederick Jhonatan</p>
+      <p class="text-[9px] text-blue-300 leading-tight">Sang CEO Technology</p>
+    </div>
+  </div>
 
-        window.deleteAnnouncementPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('announcements', id));
-            } catch(e) { console.error("Error deleting announcement:", e); }
-        };
+  <script>
+    const SUPABASE_URL = 'https://ujyvrgnskdaddwwccoki.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_DyWl6Bcuv3ZdOSaWq7-LEw_1j2RUA40';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        window.saveStaffPublic = async function(staffObj) {
-            try {
-                await addDoc(publicColl('staff'), staffObj);
-            } catch(e) { console.error("Error adding staff:", e); }
-        };
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'sky-discord-bot',
+        name: 'SkyTechnology Discord Bot',
+        short_description: 'Bot manajemen server Discord all-in-one untuk komunitas dan perusahaan modern.',
+        full_description: 'SkyTechnology Discord Bot dirancang untuk memudahkan moderasi, sistem tiket, pengumuman otomatis, dan pengelolaan role server secara rapi dan efisien.',
+        features: ['Auto-moderation & Anti-spam', 'Sistem Ticket Support', 'Welcome & Leave Banner', 'Log Aktivitas Server'],
+        commands: ['/help', '/ticket setup', '/announce', '/role add', '/serverinfo']
+      },
+      {
+        id: 'sky-ai-bot',
+        name: 'Sky AI Discord Bot',
+        short_description: 'Asisten cerdas berbasis AI langsung di dalam channel Discord Anda.',
+        full_description: 'Sky AI Discord Bot membantu anggota server menjawab pertanyaan, merangkum teks, serta membantu ide kreatif secara cepat dan responsif.',
+        features: ['Tanya jawab real-time', 'Ringkasan percakapan', 'Dukungan multibahasa', 'Respon cepat & akurat'],
+        commands: ['/ask', '/summarize', '/translate', '/idea']
+      },
+      {
+        id: 'sky-music-bot',
+        name: 'Sky Music Discord Bot',
+        short_description: 'Pemutar musik jernih berkualitas tinggi untuk menemani aktivitas voice channel.',
+        full_description: 'Nikmati audio stabil tanpa lag dengan dukungan antrean lagu, playlist, dan kontrol pemutaran yang mudah digunakan di Discord.',
+        features: ['Audio HD stabil', 'Queue & Playlist', 'Loop & Shuffle mode', 'Volume control'],
+        commands: ['/play', '/pause', '/skip', '/queue', '/stop']
+      },
+      {
+        id: 'salary-discord-bot',
+        name: 'Salary Discord Bot (Khusus pengguna Website Salary)',
+        short_description: 'Bot integrasi khusus untuk pencatatan absensi, startcount, dan rekap gaji mingguan.',
+        full_description: 'Terhubung langsung dengan sistem Website Salary SkyTechnology untuk menghitung foto/ads, bonus otomatis, dan memantau status gajian staf.',
+        features: ['Auto-scan startcount', 'Hitung gaji & bonus otomatis', 'Log pemasukan & pengeluaran', 'Status PENDING / DONE'],
+        commands: ['/deposit', '/withdraw', '/donesalary', '/addstaff', '/salarycheck']
+      },
+      {
+        id: 'website-salary',
+        name: 'Website Salary',
+        short_description: 'Dashboard web keuangan & payroll staf mingguan terintegrasi penuh dengan Discord Bot.',
+        full_description: 'Kelola kas perusahaan, log pemasukan/pengeluaran, leaderboard staf, dan penggajian mingguan secara otomatis melalui satu dashboard web profesional.',
+        features: ['Grafik keuangan real-time', 'Kalkulasi gaji & bonus otomatis', 'Staff ranking leaderboard', 'Sinkronisasi langsung ke bot Discord'],
+        commands: ['Web Dashboard', 'Auto-sync dengan Salary Bot']
+      }
+    ];
 
-        window.deleteStaffPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('staff', id));
-            } catch(e) { console.error("Error deleting staff:", e); }
-        };
+    let currentUser = null;
+    let activeProductList = [...DEFAULT_PRODUCTS];
+    let activeProductId = null;
+    let selectedOrderProduct = null;
+    let pendingOrderProductId = null;
+    let loadingTimer = null;
+    let discordLinks = { company: 'https://bit.ly/STCo', management: 'https://bit.ly/STCo' };
+    let allOrders = [];
 
-        window.saveRecruitmentPublic = async function(recObj) {
-            try {
-                await setDoc(publicDoc('settings', 'recruitment'), recObj);
-            } catch(e) { console.error("Error saving recruitment:", e); }
-        };
+    const getLikesMap = () => JSON.parse(localStorage.getItem('sky_product_likes') || '{}');
+    const setLikesMap = (map) => localStorage.setItem('sky_product_likes', JSON.stringify(map));
+    const getReviewsMap = () => JSON.parse(localStorage.getItem('sky_product_reviews') || '{}');
+    const setReviewsMap = (map) => localStorage.setItem('sky_product_reviews', JSON.stringify(map));
 
-        window.savePartnerPublic = async function(partnerObj) {
-            try {
-                await addDoc(publicColl('partners'), partnerObj);
-            } catch(e) { console.error("Error adding partner:", e); }
-        };
+    const toast = (msg, type = 'info') => {
+      const el = document.createElement('div');
+      const colors = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-[#0A192F]';
+      el.className = `${colors} text-white text-xs px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    };
 
-        window.deletePartnerPublic = async function(id) {
-            try {
-                await deleteDoc(publicDoc('partners', id));
-            } catch(e) { console.error("Error deleting partner:", e); }
-        };
+    const toggleMobileMenu = () => document.getElementById('mobile-menu').classList.toggle('hidden');
 
-        // STARTUP INITIALIZATION
-        window.addEventListener('DOMContentLoaded', async () => {
-            await initAuth();
-            setupRealtimeListeners();
+    function closeAllDropdowns() {
+      document.querySelectorAll('.mega-group').forEach(el => el.classList.remove('open'));
+    }
+
+    function toggleDropdown(id, event) {
+      if (event) event.stopPropagation();
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isOpen = target.classList.contains('open');
+      closeAllDropdowns();
+      if (!isOpen) target.classList.add('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.mega-group')) closeAllDropdowns();
+    });
+
+    function openPartnershipModal() {
+      document.getElementById('partnership-modal').classList.remove('hidden');
+    }
+    function closePartnershipModal() {
+      document.getElementById('partnership-modal').classList.add('hidden');
+    }
+    async function submitPartnershipRequest(e) {
+      e.preventDefault();
+      const req = {
+        id: 'PR-' + Date.now(),
+        name: document.getElementById('req-pt-name').value.trim(),
+        email: document.getElementById('req-pt-email').value.trim(),
+        discord_username: document.getElementById('req-pt-discord').value.trim(),
+        company_name: document.getElementById('req-pt-company').value.trim(),
+        business_type: document.getElementById('req-pt-type').value,
+        reason: document.getElementById('req-pt-reason').value.trim(),
+        status: 'PENDING',
+        created_at: new Date().toISOString()
+      };
+      const { data } = await sb.from('website_settings').select('value').eq('key', 'partnership_requests').maybeSingle();
+      const list = Array.isArray(data?.value) ? data.value : [];
+      list.unshift(req);
+      const { error } = await sb.from('website_settings').upsert({ key: 'partnership_requests', value: list });
+      if (error) return toast('Gagal mengirim request partnership: ' + error.message, 'error');
+      e.target.reset();
+      toast('Request Partnership berhasil dikirim ke Admin Dashboard!', 'success');
+      navigateTo('partnerships');
+    }
+
+    let loadingWalkerInited = false;
+    function initThreeLoadingWalker() {
+      if (loadingWalkerInited || !window.THREE) return;
+      const container = document.getElementById('three-loading-container');
+      if (!container) return;
+
+      const w = container.clientWidth || 112;
+      const h = container.clientHeight || 80;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 1.3, 3.8);
+      camera.lookAt(0, 0.9, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.0);
+      dirLight.position.set(2, 4, 3);
+      scene.add(dirLight);
+
+      const bar = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.12, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x3b82f6 })
+      );
+      bar.position.y = 0.0;
+      scene.add(bar);
+
+      const walker = new THREE.Group();
+      const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      const matBlue = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.35 });
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), matWhite);
+      head.position.y = 1.38;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.22), matBlue);
+      body.position.y = 0.92;
+
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.14), matWhite);
+      legL.position.set(-0.1, 0.35, 0);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.14), matWhite);
+      legR.position.set(0.1, 0.35, 0);
+
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.12), matWhite);
+      armL.position.set(-0.26, 0.92, 0);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.12), matWhite);
+      armR.position.set(0.26, 0.92, 0);
+
+      walker.add(head, body, legL, legR, armL, armR);
+      walker.position.y = 0.08;
+      scene.add(walker);
+
+      loadingWalkerInited = true;
+      let t = 0;
+      (function animateWalker() {
+        requestAnimationFrame(animateWalker);
+        t += 0.12;
+        legL.rotation.x = Math.sin(t) * 0.6;
+        legR.rotation.x = -Math.sin(t) * 0.6;
+        armL.rotation.x = -Math.sin(t) * 0.5;
+        armR.rotation.x = Math.sin(t) * 0.5;
+        walker.position.x = Math.sin(t * 0.25) * 0.7;
+        walker.rotation.y = Math.cos(t * 0.25) >= 0 ? Math.PI / 2 : -Math.PI / 2;
+        renderer.render(scene, camera);
+      })();
+    }
+
+    function showPageLoading(duration = 3000, onComplete) {
+      const screen = document.getElementById('loading-screen');
+      const bar = document.getElementById('loading-progress');
+      if (!screen) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+      if (loadingTimer) clearTimeout(loadingTimer);
+      initThreeLoadingWalker();
+      screen.classList.remove('opacity-0', 'pointer-events-none');
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.width = '5%';
+        requestAnimationFrame(() => {
+          bar.style.transition = `width ${duration}ms linear`;
+          bar.style.width = '100%';
         });
-    </script>
+      }
+      loadingTimer = setTimeout(() => {
+        screen.classList.add('opacity-0', 'pointer-events-none');
+        if (typeof onComplete === 'function') onComplete();
+      }, duration);
+    }
 
-    <!-- CORE INTERACTION SCRIPT -->
-    <script>
-        window.currentUser = null;
-        window.partnerUploadedLogo = '';
-        window.hasUnreadChat = false;
-        window.currentActiveTab = 'home';
-        window.localChatHistory = [];
-        window.announcementsList = [];
-        window.staffMembersList = [];
-        window.partnershipsList = [];
-        window.userRolesMap = {};
-        window.selectedRoleTargetUser = null;
-        window.recruitmentData = { status: 'OPEN', notice: '', staff_requirements: [], customer_requirements: [] };
+    function switchAuthView(view) {
+      const loginView = document.getElementById('login-form-view');
+      const regView = document.getElementById('register-form-view');
+      if (loginView) loginView.classList.toggle('hidden', view !== 'login');
+      if (regView) regView.classList.toggle('hidden', view !== 'register');
+      if (view === 'register') setTimeout(initThreePw, 50);
+    }
 
-        // TAP PARTICLES ANIMATION
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('button, input, select, textarea, a, .glass-bottom-bar, #floating-chatbox')) return;
-
-            const html = document.documentElement;
-            let symbols = [];
-
-            if (html.classList.contains('theme-christmas')) {
-                symbols = ['❄', '⭐', '✨', '🎄', '🎁', '❄️'];
-            } else if (html.classList.contains('theme-islamic')) {
-                symbols = ['🌙', '⭐', '✨', '🕌', '💫', '⭐️'];
-            } else if (html.classList.contains('theme-agustus')) {
-                symbols = ['🇮🇩', '🎈', '✨', '🔴', '⚪', '🇮🇩'];
-            }
-
-            if (symbols.length === 0) return;
-
-            const particleCount = Math.floor(Math.random() * 3) + 3;
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'tap-particle';
-                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
-                
-                const angle = Math.random() * Math.PI * 2;
-                const distance = Math.random() * 50 + 20;
-                const dx = Math.cos(angle) * distance + 'px';
-                const dy = Math.sin(angle) * distance + 'px';
-                
-                particle.style.left = e.clientX + 'px';
-                particle.style.top = e.clientY + 'px';
-                particle.style.setProperty('--dx', dx);
-                particle.style.setProperty('--dy', dy);
-                particle.style.fontSize = (Math.random() * 8 + 14) + 'px';
-                
-                document.body.appendChild(particle);
-                setTimeout(() => particle.remove(), 900);
-            }
+    function navigateTo(page, skipLoader = false) {
+      const applyPage = () => {
+        document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById(`page-${page}`);
+        if (target) target.classList.remove('hidden');
+        const header = document.getElementById('main-header');
+        if (header) header.classList.toggle('hidden', page === 'login');
+        const footer = document.getElementById('site-footer');
+        if (footer) footer.classList.toggle('hidden', page === 'login');
+        const ceoWidget = document.getElementById('ceo-floating-widget');
+        if (ceoWidget) ceoWidget.classList.toggle('hidden', page === 'login');
+        updateWibGreeting();
+        if (page === 'login') {
+          resetLoginMascot();
+          setTimeout(initThreeLoginWave, 50);
+        } else {
+          setTimeout(initThreeCeoWidget, 50);
+        }
+        document.querySelectorAll('.nav-link').forEach(btn => {
+          const isActive = btn.dataset.page === page;
+          btn.classList.toggle('text-[#0A192F]', isActive);
+          btn.classList.toggle('bg-slate-100', isActive);
         });
+        closeAllDropdowns();
+        if (page === 'under-review' || page === 'your-app') renderOrderPages();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      if (skipLoader) applyPage();
+      else showPageLoading(3000, applyPage);
+    }
 
-        window.EMOJI_CATEGORIES = {
-            pop: ['🔥', '❤️', '👍', '😂', '🎉', '🚀', '💯', '✨', '😍', '🙌', '🙏', '😊', '😎', '👏'],
-            face: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙'],
-            hand: ['👍', '👎', '👊', '✊', '🤛', '🤜', '🤞', '✌️', '🤟', '🤘', '👌', '🤌', '🤏', '👈', '👉', '👆', '👇', '☝️', '✋', '🤚'],
-            sym: ['🚀', '💻', '⚡', '🔥', '🎉', '⭐', '🌟', '💎', '🛡️', '⚙️', '📢', '💡', '🏆', '🎯', '📌', '🔔', '💬', '🌐', '📊', '🔒']
-        };
+    function updateWibGreeting() {
+      const wibHour = Number(new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        hour12: false
+      }).format(new Date()));
+      let greet = 'Malam';
+      if (wibHour >= 4 && wibHour < 11) greet = 'Pagi';
+      else if (wibHour >= 11 && wibHour < 15) greet = 'Siang';
+      else if (wibHour >= 15 && wibHour < 18) greet = 'Sore';
+      const msg = `Halo! Selamat ${greet}`;
+      const el = document.getElementById('wib-greeting-text');
+      if (el && loginMascotMood !== 'sad') el.textContent = msg;
+      const widgetEl = document.getElementById('ceo-widget-greeting');
+      if (widgetEl) widgetEl.textContent = msg;
+    }
 
-        window.applyThemeUI = function(themeName) {
-            const html = document.documentElement;
-            html.className = '';
-            
-            const snowContainer = document.getElementById('snow-container');
-            const agustusContainer = document.getElementById('agustus-container');
-            const christmasDecor = document.getElementById('christmas-decor');
-            const islamicDecor = document.getElementById('islamic-decor');
-            const agustusDecor = document.getElementById('agustus-decor');
-            const themeIcon = document.getElementById('theme-icon-indicator');
+    function createCeoCharacter() {
+      const character = new THREE.Group();
+      const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      const matBlue = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 });
+      const matDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+      const matSmile = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
 
-            if (snowContainer) snowContainer.innerHTML = '';
-            if (agustusContainer) agustusContainer.innerHTML = '';
-            if (christmasDecor) christmasDecor.classList.add('hidden');
-            if (islamicDecor) islamicDecor.classList.add('hidden');
-            if (agustusDecor) agustusDecor.classList.add('hidden');
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.65;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), matWhite);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), matDark);
+      eyeL.position.set(-0.09, 0.05, 0.25);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), matDark);
+      eyeR.position.set(0.09, 0.05, 0.25);
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.028, 0.03), matSmile);
+      mouth.position.set(0, -0.07, 0.25);
+      headGroup.add(head, eyeL, eyeR, mouth);
 
-            if (themeName === 'christmas') {
-                html.classList.add('theme-christmas');
-                if (christmasDecor) christmasDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-tree text-emerald-600 text-xs sm:text-sm';
-                createSnowflakes();
-            } else if (themeName === 'islamic') {
-                html.classList.add('theme-islamic');
-                if (islamicDecor) islamicDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-amber-500 text-xs sm:text-sm';
-            } else if (themeName === 'agustus') {
-                html.classList.add('theme-agustus');
-                if (agustusDecor) agustusDecor.classList.remove('hidden');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-flag text-red-600 text-xs sm:text-sm';
-                createAgustusConfetti();
-            } else {
-                html.classList.add('theme-default');
-                if (themeIcon) themeIcon.className = 'fa-solid fa-palette text-blue-600 text-xs sm:text-sm';
-            }
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.72, 0.28), matBlue);
+      body.position.y = 1.05;
 
-            const menuPopup = document.getElementById('theme-menu-popup');
-            if (menuPopup) menuPopup.classList.add('hidden');
-        };
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.16), matWhite);
+      armL.position.set(-0.36, 1.1, 0);
 
-        window.changeTheme = function(themeName, isGlobalChange = false) {
-            if (isGlobalChange && typeof window.changeThemeGlobal === 'function') {
-                window.changeThemeGlobal(themeName);
-            } else {
-                window.applyThemeUI(themeName);
-            }
-        };
+      const wavePivot = new THREE.Group();
+      wavePivot.position.set(0.32, 1.32, 0);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.58, 0.16), matWhite);
+      armR.position.set(0.06, 0.25, 0);
+      wavePivot.add(armR);
 
-        function createSnowflakes() {
-            const container = document.getElementById('snow-container');
-            if (!container) return;
-            for (let i = 0; i < 35; i++) {
-                const flake = document.createElement('div');
-                flake.className = 'snowflake';
-                flake.innerText = '❄';
-                flake.style.left = Math.random() * 100 + 'vw';
-                flake.style.animationDuration = (Math.random() * 3 + 4) + 's';
-                flake.style.opacity = Math.random();
-                flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
-                container.appendChild(flake);
-            }
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.62, 0.18), matWhite);
+      legL.position.set(-0.14, 0.38, 0);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.62, 0.18), matWhite);
+      legR.position.set(0.14, 0.38, 0);
+
+      character.add(headGroup, body, armL, wavePivot, legL, legR);
+      return { character, headGroup, wavePivot, mouth, eyeL, eyeR };
+    }
+
+    let waveInited = false;
+    let loginMascotMood = 'happy';
+    let loginCeoRefs = null;
+
+    function setLoginMascotSad(errorMsg) {
+      loginMascotMood = 'sad';
+      const el = document.getElementById('wib-greeting-text');
+      if (el) el.textContent = `Yah, ${errorMsg}`;
+    }
+
+    function resetLoginMascot() {
+      if (loginMascotMood === 'happy') return;
+      loginMascotMood = 'happy';
+      updateWibGreeting();
+    }
+
+    function initThreeLoginWave() {
+      if (waveInited || !window.THREE) return;
+      const container = document.getElementById('three-login-wave-container');
+      if (!container) return;
+
+      const w = container.clientWidth || 224;
+      const h = container.clientHeight || 192;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 1.35, 3.8);
+      camera.lookAt(0, 1.0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.2);
+      dirLight.position.set(3, 4, 3);
+      scene.add(dirLight);
+
+      loginCeoRefs = createCeoCharacter();
+      scene.add(loginCeoRefs.character);
+
+      waveInited = true;
+      let t = 0;
+      (function animateWave() {
+        requestAnimationFrame(animateWave);
+        t += 0.08;
+        if (loginMascotMood === 'sad') {
+          loginCeoRefs.wavePivot.rotation.z = -2.7;
+          loginCeoRefs.headGroup.rotation.x = 0.28 + Math.sin(t * 0.8) * 0.05;
+          loginCeoRefs.mouth.position.y = -0.1;
+          loginCeoRefs.mouth.scale.set(0.8, 0.7, 1);
+          loginCeoRefs.character.rotation.y = Math.sin(t * 0.5) * 0.08;
+        } else {
+          loginCeoRefs.wavePivot.rotation.z = -0.55 + Math.sin(t * 2.2) * 0.45;
+          loginCeoRefs.headGroup.rotation.x = 0;
+          loginCeoRefs.mouth.position.y = -0.07;
+          loginCeoRefs.mouth.scale.set(1.1, 1.1, 1);
+          loginCeoRefs.character.rotation.y = Math.sin(t * 0.4) * 0.15;
         }
+        renderer.render(scene, camera);
+      })();
+    }
 
-        function createAgustusConfetti() {
-            const container = document.getElementById('agustus-container');
-            if (!container) return;
-            const items = ['🎈', '🇮🇩', '✨', '🔴', '⚪'];
-            for (let i = 0; i < 25; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'agustus-confetti';
-                confetti.innerText = items[Math.floor(Math.random() * items.length)];
-                confetti.style.left = Math.random() * 100 + 'vw';
-                confetti.style.animationDuration = (Math.random() * 4 + 5) + 's';
-                confetti.style.fontSize = (Math.random() * 14 + 12) + 'px';
-                container.appendChild(confetti);
-            }
+    let widgetInited = false;
+    function initThreeCeoWidget() {
+      if (widgetInited || !window.THREE) return;
+      const container = document.getElementById('three-widget-container');
+      if (!container) return;
+
+      const w = container.clientWidth || 96;
+      const h = container.clientHeight || 96;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 1.35, 3.6);
+      camera.lookAt(0, 1.0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.2);
+      dirLight.position.set(2, 4, 3);
+      scene.add(dirLight);
+
+      const ceo = createCeoCharacter();
+      scene.add(ceo.character);
+
+      widgetInited = true;
+      let t = 0;
+      (function animateWidget() {
+        requestAnimationFrame(animateWidget);
+        t += 0.08;
+        ceo.wavePivot.rotation.z = -0.55 + Math.sin(t * 2.0) * 0.4;
+        ceo.character.rotation.y = Math.sin(t * 0.35) * 0.18;
+        renderer.render(scene, camera);
+      })();
+    }
+
+    let pwMesh = null, pwInited = false;
+    function initThreePw() {
+      if (pwInited || !window.THREE) return;
+      const container = document.getElementById('three-pw-container');
+      if (!container) return;
+      const w = container.clientWidth || 300;
+      const h = container.clientHeight || 96;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.z = 3.2;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+      scene.add(new THREE.AmbientLight(0xffffff, 1));
+      const pLight = new THREE.PointLight(0x60a5fa, 1.5);
+      pLight.position.set(2, 2, 3);
+      scene.add(pLight);
+      pwMesh = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.55, 0.16, 64, 12),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.6 })
+      );
+      scene.add(pwMesh);
+      pwInited = true;
+      (function animatePw() {
+        requestAnimationFrame(animatePw);
+        pwMesh.rotation.x += 0.01;
+        pwMesh.rotation.y += 0.015;
+        renderer.render(scene, camera);
+      })();
+    }
+
+    function updateThreeStrength(val) {
+      const label = document.getElementById('pw-strength-label');
+      let score = 0;
+      if (val.length >= 5) score++;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (!pwMesh) initThreePw();
+      if (!pwMesh) return;
+      if (!val.length) {
+        pwMesh.material.color.setHex(0x64748b);
+        pwMesh.scale.setScalar(1);
+        if (label) label.textContent = '';
+      } else if (score <= 1) {
+        pwMesh.material.color.setHex(0xef4444);
+        pwMesh.scale.setScalar(0.85);
+        if (label) label.textContent = 'Kekuatan password: Lemah';
+      } else if (score <= 2) {
+        pwMesh.material.color.setHex(0xf59e0b);
+        pwMesh.scale.setScalar(1.0);
+        if (label) label.textContent = 'Kekuatan password: Sedang';
+      } else {
+        pwMesh.material.color.setHex(0x10b981);
+        pwMesh.scale.setScalar(1.15);
+        if (label) label.textContent = 'Kekuatan password: Kuat';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        setLoginMascotSad(error.message || 'email atau password salah!');
+        return toast(error.message, 'error');
+      }
+      resetLoginMascot();
+      currentUser = data.user;
+      toast('Login berhasil!', 'success');
+      updateAuthButton();
+      if (pendingOrderProductId) {
+        const pid = pendingOrderProductId;
+        pendingOrderProductId = null;
+        startOrder(pid);
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const full_name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const { error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
+      if (error) return toast(error.message, 'error');
+      toast('Registrasi berhasil! Cek email Anda untuk verifikasi.', 'success');
+      switchAuthView('login');
+    }
+
+    function updateAuthButton() {
+      const btn = document.getElementById('auth-nav-btn');
+      if (currentUser) {
+        btn.textContent = 'Keluar';
+        btn.onclick = async () => { await sb.auth.signOut(); currentUser = null; updateAuthButton(); toast('Anda telah keluar.'); };
+      } else {
+        btn.textContent = 'Masuk';
+        btn.onclick = () => navigateTo('login');
+      }
+    }
+
+    function startOrder(productId, event) {
+      if (event) event.stopPropagation();
+      closeProductDetail();
+      if (!currentUser) {
+        pendingOrderProductId = productId;
+        toast('Silakan login terlebih dahulu untuk melakukan order.', 'info');
+        navigateTo('login');
+        return;
+      }
+      const p = activeProductList.find(x => x.id === productId);
+      if (!p) return;
+      selectedOrderProduct = p;
+      document.getElementById('order-product-title').textContent = `Order: ${p.name}`;
+      document.getElementById('order-summary-prod').textContent = p.name;
+      document.getElementById('ord-email').value = currentUser.email || '';
+      goOrderStep(1);
+      navigateTo('order');
+    }
+
+    function goOrderStep(step) {
+      if (step === 3) {
+        if (!document.getElementById('ord-discord-user').value.trim() || !document.getElementById('ord-email').value.trim()) {
+          return toast('Lengkapi Username Discord dan Email terlebih dahulu.', 'error');
         }
-
-        window.updateNavSlider = function(tabName) {
-            const slider = document.getElementById('nav-slider');
-            const activeBtn = document.getElementById(`nav-tab-${tabName}`);
-            const allBtns = document.querySelectorAll('.nav-pill-item');
-
-            if (!slider || !activeBtn) return;
-
-            allBtns.forEach(btn => {
-                btn.classList.remove('text-white');
-                btn.classList.add('text-slate-600');
-            });
-
-            activeBtn.classList.remove('text-slate-600');
-            activeBtn.classList.add('text-white');
-
-            slider.style.width = `${activeBtn.offsetWidth}px`;
-            slider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
-        };
-
-        window.switchAppTab = function(tab) {
-            window.currentActiveTab = tab;
-            const sections = ['home', 'announcements', 'staff', 'recruitment', 'partnership', 'profile'];
-            sections.forEach(s => {
-                const sec = document.getElementById(`view-section-${s}`);
-                if (sec) sec.classList.add('hidden');
-            });
-
-            const targetSec = document.getElementById(`view-section-${tab}`);
-            if (targetSec) targetSec.classList.remove('hidden');
-
-            const titleElem = document.getElementById('breadcrumb-active-title');
-            if (titleElem) {
-                const mapTitles = { home: 'Home', announcements: 'Announcement', staff: 'Staff Directory', recruitment: 'Recruitment', partnership: 'Partnership', profile: 'Profil Akun' };
-                titleElem.innerText = mapTitles[tab] || 'Home';
-            }
-
-            if (tab === 'profile') loadProfilePageData();
-
-            updateNavSlider(tab);
-        };
-
-        window.syncPermissionsUI = function() {
-            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-
-            const themeSel = document.getElementById('admin-theme-selector');
-            const addAnnBtn = document.getElementById('admin-add-ann-btn');
-            const addStaffBtn = document.getElementById('admin-add-staff-btn');
-            const editRecBtn = document.getElementById('admin-edit-rec-btn');
-            const addPartnerBtn = document.getElementById('admin-add-partner-btn');
-
-            if (themeSel) themeSel.classList.toggle('hidden', !isHighstaff);
-            if (addAnnBtn) addAnnBtn.classList.toggle('hidden', !isHighstaff);
-            if (addStaffBtn) addStaffBtn.classList.toggle('hidden', !isHighstaff);
-            if (editRecBtn) editRecBtn.classList.toggle('hidden', !isHighstaff);
-            if (addPartnerBtn) addPartnerBtn.classList.toggle('hidden', !isHighstaff);
-
-            renderAnnouncements();
-            renderStaff();
-        };
-
-        window.enterMainPortal = function() {
-            const loginPage = document.getElementById('login-session-page');
-            const mainApp = document.getElementById('main-app-hub');
-            const chatBtn = document.getElementById('chat-trigger-btn');
-
-            if (loginPage) loginPage.classList.add('hidden');
-            if (mainApp) mainApp.classList.remove('hidden');
-            if (chatBtn) chatBtn.classList.remove('hidden');
-
-            syncPermissionsUI();
-
-            renderChatMessages();
-            renderAnnouncements();
-            renderStaff();
-            renderRecruitment();
-            renderPartners();
-            switchEmojiTab('pop');
-
-            setTimeout(() => switchAppTab('home'), 100);
-        };
-
-        window.handleLogout = function() {
-            window.currentUser = null;
-            localStorage.removeItem('sky_remembered_user');
-
-            const loginPage = document.getElementById('login-session-page');
-            const mainApp = document.getElementById('main-app-hub');
-            const chatBox = document.getElementById('floating-chatbox');
-            const chatBtn = document.getElementById('chat-trigger-btn');
-
-            if (mainApp) mainApp.classList.add('hidden');
-            if (chatBox) chatBox.classList.add('hidden');
-            if (chatBtn) chatBtn.classList.add('hidden');
-            if (loginPage) loginPage.classList.remove('hidden');
-
-            showToast('Anda telah keluar.', 'info');
-        };
-
-        // ROLE MANAGEMENT INTERACTION
-        window.openRoleManagementModal = function(targetUsername) {
-            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-            if (!isHighstaff) return; // Hanya HR/Highstaff yang bisa membuka menu ini
-
-            window.selectedRoleTargetUser = targetUsername;
-            document.getElementById('target-role-username').innerText = targetUsername;
-            openModal('role-management-modal');
-        };
-
-        window.applyNewRoleToTarget = function(newRole) {
-            if (!window.selectedRoleTargetUser) return;
-
-            if (window.updateUserRolePublic) {
-                window.updateUserRolePublic(window.selectedRoleTargetUser, newRole);
-            }
-
-            closeModal('role-management-modal');
-            showToast(`Role ${window.selectedRoleTargetUser} diubah menjadi ${newRole}!`, 'success');
-        };
-
-        // CHATBOX & NOTIFICATION INDICATORS
-        window.toggleChatbox = function() {
-            const box = document.getElementById('floating-chatbox');
-            const redBadge = document.getElementById('chat-red-badge');
-            const redDot = document.getElementById('chat-red-dot');
-
-            if (box) {
-                box.classList.toggle('hidden');
-                if (!box.classList.contains('hidden')) {
-                    if (redBadge) redBadge.classList.add('hidden');
-                    if (redDot) redDot.classList.add('hidden');
-                    window.hasUnreadChat = false;
-                }
-            }
-        };
-
-        window.toggleChatExpand = function() {
-            const body = document.getElementById('chat-messages-container');
-            const icon = document.getElementById('chat-expand-icon');
-            if (body && icon) {
-                if (body.classList.contains('h-56')) {
-                    body.classList.remove('h-56');
-                    body.classList.add('h-96');
-                } else {
-                    body.classList.remove('h-96');
-                    body.classList.add('h-56');
-                }
-            }
-        };
-
-        window.toggleEmojiPicker = function() {
-            const picker = document.getElementById('chat-emoji-picker');
-            if (picker) picker.classList.toggle('hidden');
-        };
-
-        window.addEmoji = function(e) {
-            const input = document.getElementById('chat-input-text');
-            if (input) input.value += e;
-            toggleEmojiPicker();
-        };
-
-        window.addReaction = function(chatId, emoji) {
-            if (window.addReactionPublic) {
-                window.addReactionPublic(chatId, emoji);
-            }
-        };
-
-        window.triggerChatNotification = function() {
-            const box = document.getElementById('floating-chatbox');
-            if (box && box.classList.contains('hidden')) {
-                const redBadge = document.getElementById('chat-red-badge');
-                const redDot = document.getElementById('chat-red-dot');
-                if (redBadge) redBadge.classList.remove('hidden');
-                if (redDot) redDot.classList.remove('hidden');
-                window.hasUnreadChat = true;
-            }
-        };
-
-        window.switchEmojiTab = function(cat) {
-            const container = document.getElementById('emoji-grid-box');
-            if (!container) return;
-            const list = window.EMOJI_CATEGORIES[cat] || window.EMOJI_CATEGORIES.pop;
-            container.innerHTML = list.map(e => `
-                <span onclick="addEmoji('${e}')" class="cursor-pointer hover:scale-125 transition p-1">${e}</span>
-            `).join('');
-        };
-
-        window.toggleThemeMenu = function(e) {
-            if (e) e.stopPropagation();
-            const popup = document.getElementById('theme-menu-popup');
-            if (popup) {
-                popup.classList.toggle('hidden');
-            }
-        };
-
-        document.addEventListener('click', function(e) {
-            const selector = document.getElementById('admin-theme-selector');
-            const popup = document.getElementById('theme-menu-popup');
-            if (selector && popup && !selector.contains(e.target)) {
-                popup.classList.add('hidden');
-            }
-        });
-
-        // UI RENDERERS
-        window.renderChatMessages = function() {
-            const container = document.getElementById('chat-messages-container');
-            if (!container) return;
-
-            if (!window.localChatHistory || window.localChatHistory.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-8 text-xs">Belum ada pesan. Mulai percakapan sekarang.</div>';
-                return;
-            }
-
-            const isHighstaffCurrentUser = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-
-            container.innerHTML = window.localChatHistory.map((msg) => {
-                // Fetch dynamic role from map or fallback to msg.role
-                const effectiveRole = window.userRolesMap[msg.username] || msg.role || 'Member';
-                
-                let nameStyle = 'text-blue-600 font-bold';
-                let roleBadge = '';
-
-                if (effectiveRole === 'Highstaff' || effectiveRole === 'HR') {
-                    nameStyle = 'text-amber-500 font-extrabold drop-shadow-sm';
-                    roleBadge = '<span class="text-[9px] bg-amber-500/20 text-amber-600 px-1.5 py-0.5 rounded font-bold ml-1 border border-amber-500/30">HIGHSTAFF</span>';
-                } else if (effectiveRole === 'Staff') {
-                    nameStyle = 'text-emerald-500 font-extrabold';
-                    roleBadge = '<span class="text-[9px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold ml-1 border border-emerald-500/30">STAFF</span>';
-                }
-
-                const canClickName = isHighstaffCurrentUser;
-                const clickAttr = canClickName ? `onclick="openRoleManagementModal('${escapeHtml(msg.username)}')" title="Klik untuk ubah role"` : '';
-                const hoverClass = canClickName ? 'hover:underline cursor-pointer' : '';
-
-                const rxHTML = Object.entries(msg.reactions || {}).map(([e, c]) => `<span class="px-1 bg-slate-100 rounded text-[10px]">${e} ${c}</span>`).join('');
-
-                return `
-                    <div class="flex items-start gap-2 text-xs group">
-                        <img src="${escapeHtml(msg.avatar_url || 'https://placehold.co/100/000090/ffffff?text=ST')}" class="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0">
-                        <div class="bg-white/90 border border-slate-200 p-2 rounded-2xl shadow-sm flex-1">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center">
-                                    <span ${clickAttr} class="${nameStyle} ${hoverClass} text-[11px]">${escapeHtml(msg.username)}</span>
-                                    ${roleBadge}
-                                </div>
-                                <div class="opacity-0 group-hover:opacity-100 transition space-x-1">
-                                    <button onclick="addReaction('${msg.id}', '❤️')" class="text-[10px]">❤️</button>
-                                    <button onclick="addReaction('${msg.id}', '👍')" class="text-[10px]">👍</button>
-                                </div>
-                            </div>
-                            <p class="text-slate-800 text-xs mt-0.5 break-words">${escapeHtml(msg.message)}</p>
-                            ${rxHTML ? `<div class="flex gap-1 mt-1">${rxHTML}</div>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            setTimeout(() => {
-                container.scrollTop = container.scrollHeight;
-            }, 50);
-        };
-
-        window.sendChatMessage = function() {
-            const input = document.getElementById('chat-input-text');
-            if (!input) return;
-            const text = input.value.trim();
-            if (!text) return;
-
-            // Bersihkan input teks segera untuk respon pengguna yang responsif
-            input.value = '';
-
-            if (window.sendChatMessagePublic) {
-                window.sendChatMessagePublic(text);
-            }
-            triggerChatNotification();
-        };
-
-        window.renderAnnouncements = function() {
-            const container = document.getElementById('announcements-container-list');
-            if (!container) return;
-
-            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-            const list = window.announcementsList || [];
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs">Belum ada pengumuman.</div>';
-                return;
-            }
-
-            container.innerHTML = list.map(ann => `
-                <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl space-y-2 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <h4 class="font-bold text-sm text-slate-900">${escapeHtml(ann.title)}</h4>
-                        ${isHighstaff ? `<button onclick="deleteAnnouncement('${ann.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(ann.content)}</p>
-                </div>
-            `).join('');
-        };
-
-        window.deleteAnnouncement = function(id) {
-            if (window.deleteAnnouncementPublic) {
-                window.deleteAnnouncementPublic(id);
-                showToast('Pengumuman berhasil dihapus!', 'info');
-            }
-        };
-
-        window.renderStaff = function() {
-            const container = document.getElementById('staff-container-list');
-            if (!container) return;
-
-            const isHighstaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-            const list = window.staffMembersList || [];
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs col-span-2">Belum ada data staff.</div>';
-                return;
-            }
-
-            container.innerHTML = list.map(s => `
-                <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl flex items-center justify-between gap-3 shadow-sm">
-                    <div class="flex items-center gap-3">
-                        <img src="${escapeHtml(s.avatar_url || 'https://placehold.co/100/000090/ffffff?text=ST')}" class="w-10 h-10 rounded-full object-cover border border-blue-400">
-                        <div>
-                            <span class="font-bold text-xs text-slate-900 block">${escapeHtml(s.name)}</span>
-                            <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full inline-block mt-0.5">${escapeHtml(s.role_title || 'Highstaff')}</span>
-                        </div>
-                    </div>
-                    ${isHighstaff ? `<button onclick="deleteStaff('${s.id}')" class="text-red-500 text-xs font-bold hover:underline"><i class="fa-solid fa-trash"></i></button>` : ''}
-                </div>
-            `).join('');
-        };
-
-        window.deleteStaff = function(id) {
-            if (window.deleteStaffPublic) {
-                window.deleteStaffPublic(id);
-                showToast('Staff berhasil dihapus!', 'info');
-            }
-        };
-
-        window.renderRecruitment = function() {
-            const badge = document.getElementById('rec-status-badge');
-            const noticeBox = document.getElementById('rec-notice-box');
-            const staffList = document.getElementById('rec-staff-list');
-
-            const data = window.recruitmentData || {};
-
-            if (badge) {
-                badge.innerText = data.status || 'OPEN';
-                badge.className = data.status === 'OPEN' 
-                    ? 'px-3 py-1 bg-emerald-500/20 text-emerald-300 font-bold text-xs rounded-full border border-emerald-500/40'
-                    : 'px-3 py-1 bg-red-500/20 text-red-300 font-bold text-xs rounded-full border border-red-500/40';
-            }
-
-            if (noticeBox) noticeBox.innerText = data.notice || 'Belum ada pemberitahuan rekrutmen.';
-            if (staffList) {
-                const reqs = data.staff_requirements && data.staff_requirements.length > 0 
-                    ? data.staff_requirements 
-                    : ['Memiliki komitmen tinggi terhadap perusahaan.', 'Aktif berkomunikasi di Discord resmi SkyTechnology.', 'Sanggup bekerja sama secara tim dan menghormati sesama anggota.'];
-                staffList.innerHTML = reqs.map(r => `<li>${escapeHtml(r)}</li>`).join('');
-            }
-        };
-
-        window.renderPartners = function() {
-            const container = document.getElementById('partnership-container-list');
-            if (!container) return;
-
-            const isStaff = window.currentUser && (window.currentUser.role === 'Highstaff' || window.currentUser.role === 'HR');
-            const list = window.partnershipsList || [];
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs col-span-3">Belum ada data partnership.</div>';
-                return;
-            }
-
-            // Function to generate initials abbreviation from partnership name
-            const getInitials = (name) => {
-                if (!name) return 'P';
-                const words = name.trim().split(/\s+/);
-                if (words.length === 1) return words[0].substring(0, 2).toUpperCase();
-                return (words[0][0] + words[1][0]).toUpperCase();
-            };
-
-            container.innerHTML = list.map(p => {
-                const initials = getInitials(p.name);
-                const placeholderUrl = `https://placehold.co/100/000090/ffffff?text=${encodeURIComponent(initials)}`;
-                const logoSrc = p.logo_url && p.logo_url.trim() !== '' ? escapeHtml(p.logo_url) : placeholderUrl;
-
-                return `
-                    <div class="p-4 bg-white/80 border border-slate-200/80 rounded-2xl flex flex-col justify-between space-y-3 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-start gap-3">
-                            <img src="${logoSrc}" onerror="this.onerror=null; this.src='${placeholderUrl}';" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-900">
-                            <div class="min-w-0 flex-1">
-                                <h4 class="font-bold text-xs text-slate-900 truncate">${escapeHtml(p.name)}</h4>
-                                <span class="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full inline-block mt-0.5">${escapeHtml(p.category || 'Mitra')}</span>
-                                ${p.description ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                            ${p.link_url ? `<a href="${escapeHtml(p.link_url)}" target="_blank" class="text-blue-600 font-semibold hover:underline text-[11px] flex items-center gap-1"><i class="fa-solid fa-arrow-up-right-from-square"></i> Kunjungi Website</a>` : '<span></span>'}
-                            ${isStaff ? `<button onclick="deletePartner('${p.id}')" class="text-red-500 font-bold hover:underline text-[11px]"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        };
-
-        window.deletePartner = function(id) {
-            if (window.deletePartnerPublic) {
-                window.deletePartnerPublic(id);
-                showToast('Partner berhasil dihapus!', 'info');
-            }
-        };
-
-        // PROFILE PAGE HELPERS
-        function loadProfilePageData() {
-            if (!window.currentUser) return;
-            document.getElementById('profile-name-input').value = window.currentUser.username || '';
-            document.getElementById('profile-role-display').value = window.currentUser.role || 'Member';
-            document.getElementById('profile-page-avatar').src = window.currentUser.avatar_url;
+      }
+      if (step === 4) {
+        const sName = document.getElementById('ord-server-name').value.trim();
+        const sLink = document.getElementById('ord-server-link').value.trim();
+        if (!sName || !sLink) return toast('Lengkapi Nama dan Link Server Discord.', 'error');
+        document.getElementById('order-review-box').innerHTML = `
+          <p><b>Produk:</b> ${selectedOrderProduct?.name || ''}</p>
+          <p><b>Username Discord:</b> ${document.getElementById('ord-discord-user').value.trim()}</p>
+          <p><b>Email:</b> ${document.getElementById('ord-email').value.trim()}</p>
+          <p><b>Nama Server:</b> ${sName}</p>
+          <p><b>Link Server:</b> ${sLink}</p>`;
+      }
+      document.querySelectorAll('.order-step').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`order-step-${step}`).classList.remove('hidden');
+      for (let i = 1; i <= 4; i++) {
+        const ind = document.getElementById(`step-ind-${i}`);
+        ind.className = i <= step
+          ? 'py-2 rounded-xl bg-[#0A192F] text-white'
+          : 'py-2 rounded-xl bg-slate-200 text-slate-600';
+      }
+    }
+
+    async function submitOrderForm(e) {
+      e.preventDefault();
+      if (!currentUser || !selectedOrderProduct) return;
+      const newOrder = {
+        id: 'ORD-' + Date.now(),
+        user_id: currentUser.id,
+        user_email: currentUser.email,
+        product_id: selectedOrderProduct.id,
+        product_name: selectedOrderProduct.name,
+        discord_username: document.getElementById('ord-discord-user').value.trim(),
+        email: document.getElementById('ord-email').value.trim(),
+        server_name: document.getElementById('ord-server-name').value.trim(),
+        server_link: document.getElementById('ord-server-link').value.trim(),
+        status: 'UNDER_REVIEW',
+        app_link: '',
+        created_at: new Date().toISOString()
+      };
+      allOrders.unshift(newOrder);
+      await sb.from('website_settings').upsert({ key: 'orders', value: allOrders });
+      e.target.reset();
+      toast('Order berhasil dikirim! Pesanan Anda masuk ke Under Review.', 'success');
+      navigateTo('under-review');
+    }
+
+    function renderOrderPages() {
+      const reviewEl = document.getElementById('under-review-list');
+      const appEl = document.getElementById('your-app-list');
+      if (!reviewEl || !appEl) return;
+      if (!currentUser) {
+        const msg = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3"><p class="text-sm text-slate-600">Silakan login terlebih dahulu untuk melihat status pesanan Anda.</p><button onclick="navigateTo('login')" class="glass-btn px-5 py-2.5 rounded-xl text-xs font-semibold">Masuk Akun</button></div>`;
+        reviewEl.innerHTML = msg;
+        appEl.innerHTML = msg;
+        return;
+      }
+
+      const myOrders = allOrders.filter(o => o.user_id === currentUser.id || o.user_email === currentUser.email);
+      const pending = myOrders.filter(o => o.status === 'UNDER_REVIEW');
+      const approved = myOrders.filter(o => o.status === 'APPROVED');
+
+      reviewEl.innerHTML = pending.length ? pending.map(o => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-[#0A192F] text-sm">${o.product_name}</h3>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Under Review</span>
+          </div>
+          <p class="text-xs text-slate-600">Server: <b>${o.server_name}</b> • Discord: <b>${o.discord_username}</b></p>
+          <p class="text-[11px] text-slate-400">Menunggu persetujuan admin SkyTechnology Company.</p>
+        </div>`).join('') : '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-sm text-slate-500">Belum ada pesanan yang sedang ditinjau.</div>';
+
+      appEl.innerHTML = approved.length ? approved.map(o => {
+        const isSalary = o.product_id === 'website-salary';
+        const targetLink = o.app_link || (isSalary ? discordLinks.company : discordLinks.management);
+        return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-[#0A192F] text-sm">${o.product_name}</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">ACC</span>
+            </div>
+            <p class="text-xs text-slate-600">Server: <b>${o.server_name}</b> • Discord: <b>${o.discord_username}</b></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="${targetLink}" target="_blank" rel="noopener" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              ${isSalary ? '<i class="fa-solid fa-globe"></i> Buka Dashboard Salary' : '<i class="fa-brands fa-discord"></i> Invite Bot / Discord'}
+            </a>
+          </div>
+        </div>`;
+      }).join('') : '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-sm text-slate-500">Belum ada aplikasi yang di-ACC oleh admin.</div>';
+    }
+
+    async function loadAllPublicData() {
+      const [settingsRes, productsRes, servicesRes, structRes, annRes, partRes, footerRes, canvasRes] = await Promise.all([
+        sb.from('website_settings').select('*'),
+        sb.from('products').select('*').eq('is_active', true).eq('is_published', true).order('sort_order'),
+        sb.from('services').select('*').eq('is_active', true).order('sort_order'),
+        sb.from('company_structure').select('*').eq('is_active', true).order('sort_order'),
+        sb.from('announcements').select('*').eq('is_published', true).order('created_at', { ascending: false }),
+        sb.from('partnerships').select('*').eq('is_active', true).order('sort_order'),
+        sb.from('footer_settings').select('*').eq('id', 1).maybeSingle(),
+        sb.from('canvas_elements').select('*').eq('page_slug', 'home').eq('is_published', true).order('z_index')
+      ]);
+
+      (settingsRes.data || []).forEach(row => {
+        if (row.key === 'branding' && row.value) {
+          if (row.value.logo_url) {
+            const navLogo = document.getElementById('nav-logo');
+            const footerLogo = document.getElementById('footer-logo');
+            if (navLogo) navLogo.src = row.value.logo_url;
+            if (footerLogo) footerLogo.src = row.value.logo_url;
+          }
+          if (row.value.favicon_url) document.getElementById('dynamic-favicon').href = row.value.favicon_url;
         }
-
-        window.handleFileUpload = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            // Kompresi foto secara otomatis agar ukuran ringan (<50KB) dan bisa disimpan ke Firestore & Chatbox
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 150;
-                    const MAX_HEIGHT = 150;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    // Export gambar terkompresi
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-                    
-                    document.getElementById('profile-page-avatar').src = compressedBase64;
-                    if (window.currentUser) {
-                        window.currentUser.avatar_url = compressedBase64;
-                        localStorage.setItem('sky_remembered_user', JSON.stringify(window.currentUser));
-                    }
-                    showToast('Foto profil berhasil di-upload!', 'success');
-                };
-                img.src = evt.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-
-        window.handleSaveProfile = function(e) {
-            e.preventDefault();
-            const uname = document.getElementById('profile-name-input').value.trim();
-            if (!uname || !window.currentUser) return;
-
-            window.currentUser.username = uname;
-            localStorage.setItem('sky_remembered_user', JSON.stringify(window.currentUser));
-            showToast('Profil berhasil disimpan!', 'success');
-        };
-
-        // MODAL HANDLERS
-        window.openModal = function(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.classList.remove('hidden');
-        };
-
-        window.closeModal = function(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.classList.add('hidden');
-        };
-
-        window.handleSaveAnnouncement = function(e) {
-            e.preventDefault();
-            const title = document.getElementById('ann-title-input').value.trim();
-            const content = document.getElementById('ann-content-input').value.trim();
-
-            if (!title || !content) return;
-
-            if (window.saveAnnouncementPublic) {
-                window.saveAnnouncementPublic(title, content);
-            }
-            closeModal('announcement-modal');
-            showToast('Pengumuman berhasil dipublikasikan secara publik!', 'success');
-        };
-
-        window.handleSaveStaff = function(e) {
-            e.preventDefault();
-            const name = document.getElementById('staff-name-input').value.trim();
-            const role_title = 'Highstaff';
-            const description = document.getElementById('staff-desc-input').value.trim();
-            const avatar_url = document.getElementById('staff-avatar-input').value.trim();
-
-            if (!name) return;
-
-            if (window.saveStaffPublic) {
-                window.saveStaffPublic({ name, role_title, description, avatar_url });
-            }
-            closeModal('manage-staff-modal');
-            showToast('Highstaff ditambahkan secara publik!', 'success');
-        };
-
-        window.openEditRecruitmentModal = function() {
-            document.getElementById('rec-status-input').value = window.recruitmentData.status || 'OPEN';
-            document.getElementById('rec-notice-input').value = window.recruitmentData.notice || '';
-            document.getElementById('rec-staff-reqs-input').value = (window.recruitmentData.staff_requirements || []).join('\n');
-            openModal('edit-rec-modal');
-        };
-
-        window.handleSaveRecruitment = function(e) {
-            e.preventDefault();
-            const status = document.getElementById('rec-status-input').value;
-            const notice = document.getElementById('rec-notice-input').value.trim();
-            const staffReqs = document.getElementById('rec-staff-reqs-input').value.split('\n').filter(l => l.trim());
-
-            if (window.saveRecruitmentPublic) {
-                window.saveRecruitmentPublic({ status, notice, staff_requirements: staffReqs });
-            }
-            closeModal('edit-rec-modal');
-            showToast('Informasi Rekrutmen diperbarui secara publik!', 'success');
-        };
-
-        window.handlePartnerLogoUpload = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                window.partnerUploadedLogo = evt.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-
-        window.handleSavePartner = function(e) {
-            e.preventDefault();
-            const name = document.getElementById('part-name-input').value.trim();
-            const category = document.getElementById('part-cat-input').value;
-            const description = document.getElementById('part-desc-input').value.trim();
-            const logo_url = window.partnerUploadedLogo || document.getElementById('part-logo-input').value.trim();
-            const link_url = document.getElementById('part-link-input').value.trim();
-
-            if (!name) return;
-
-            if (window.savePartnerPublic) {
-                window.savePartnerPublic({ name, category, description, logo_url, link_url });
-            }
-            window.partnerUploadedLogo = '';
-            closeModal('manage-partner-modal');
-            showToast('Partner ditambahkan secara publik!', 'success');
-        };
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+        if (row.key === 'theme' && row.value?.accent) {
+          document.documentElement.style.setProperty('--accent', row.value.accent);
         }
-
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const toast = document.createElement('div');
-            const bg = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-blue-600';
-            toast.className = `${bg} text-white text-xs px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 pointer-events-auto max-w-sm`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(msg)}</span>`;
-
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+        if (row.key === 'about' && row.value?.body) {
+          if (row.value.title) document.getElementById('about-title').textContent = row.value.title;
+          document.getElementById('about-body').innerHTML = row.value.body.split('\n\n').map(p => `<p>${p}</p>`).join('');
         }
-
-        window.addEventListener('resize', () => {
-            if (window.currentActiveTab) {
-                updateNavSlider(window.currentActiveTab);
-            }
-        });
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const currentYear = new Date().getFullYear();
-            const yearElem = document.getElementById('login-year-display');
-            if (yearElem) yearElem.innerText = currentYear;
-
-            const savedUser = localStorage.getItem('sky_remembered_user');
-            if (savedUser) {
-                window.currentUser = JSON.parse(savedUser);
-                enterMainPortal();
-            }
-
-            const savedTheme = localStorage.getItem('sky_theme') || 'default';
-            window.applyThemeUI(savedTheme);
-        });
-
-        function handlePortalLogin(e) {
-            e.preventDefault();
-            const username = document.getElementById('ic-username-input').value.trim();
-            const password = document.getElementById('ic-password-input').value.trim();
-            const remember = document.getElementById('remember-me-checkbox').checked;
-
-            if (!username || !password) return;
-
-            const cleanName = username.replace('_', ' ').toLowerCase();
-            const isAdmin = (cleanName === 'frederick jhonatan');
-
-            if (isAdmin && password !== 'STADMIN') {
-                showToast('Password Admin Salah!', 'error');
-                return;
-            }
-
-            // Sync with dynamic role map if exists
-            const userRole = (window.userRolesMap && window.userRolesMap[username]) 
-                ? window.userRolesMap[username] 
-                : (isAdmin ? 'Highstaff' : 'Member');
-
-            const userObj = {
-                username: username,
-                role: userRole,
-                avatar_url: isAdmin 
-                    ? 'https://www.upload.ee/image/19692241/STCOMPANYLOGO.png' 
-                    : `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(username)}`
-            };
-
-            window.currentUser = userObj;
-
-            if (remember) {
-                localStorage.setItem('sky_remembered_user', JSON.stringify(userObj));
-            }
-
-            showToast(`Selamat datang, ${username}!`, 'success');
-            enterMainPortal();
+        if (row.key === 'recruitment' && row.value) {
+          document.getElementById('rec-badge').textContent = row.value.status || 'OPEN';
+          document.getElementById('rec-notice').textContent = row.value.notice || '';
+          document.getElementById('rec-reqs').innerHTML = (row.value.requirements || []).map(r => `<li>${r}</li>`).join('');
         }
-    </script>
+        if (row.key === 'discord_links' && row.value) {
+          discordLinks = { ...discordLinks, ...row.value };
+          if (discordLinks.company) {
+            document.getElementById('hero-discord-btn').href = discordLinks.company;
+            document.getElementById('footer-discord-btn').href = discordLinks.company;
+            document.getElementById('rec-discord-btn').href = discordLinks.company;
+          }
+        }
+        if (row.key === 'orders' && Array.isArray(row.value)) {
+          allOrders = row.value;
+        }
+        if (row.key === 'product_reviews' && row.value) {
+          setReviewsMap(row.value);
+        }
+      });
+
+      activeProductList = (productsRes.data && productsRes.data.length)
+        ? productsRes.data.map(p => ({
+            ...p,
+            features: Array.isArray(p.features) ? p.features : ['Integrasi mudah', 'Performa stabil', 'Dukungan resmi SkyTechnology'],
+            commands: Array.isArray(p.commands) ? p.commands : ['/help', '/info']
+          }))
+        : [...DEFAULT_PRODUCTS];
+
+      renderProductsGrid();
+      renderOrderPages();
+
+      document.getElementById('services-grid').innerHTML = (servicesRes.data || []).length ? servicesRes.data.map(s => `
+        <div class="border border-slate-200 rounded-2xl p-6 space-y-3 hover:border-blue-600 transition">
+          <h3 class="font-bold text-[#0A192F]">${s.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${s.short_description || ''}</p>
+          <a href="${s.cta_url || discordLinks.company}" target="_blank" rel="noopener" class="inline-flex text-xs font-semibold text-blue-700 hover:underline">${s.cta_label || 'Hubungi Kami'} &rarr;</a>
+        </div>`).join('') : '<p class="text-sm text-slate-500">Belum ada layanan tersedia.</p>';
+
+      document.getElementById('structure-grid').innerHTML = (structRes.data || []).length ? structRes.data.map(m => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <img src="${m.avatar_url || 'https://placehold.co/120/0A192F/ffffff?text=ST'}" alt="${m.full_name}" class="w-14 h-14 rounded-xl object-cover" loading="lazy" />
+          <div>
+            <h3 class="font-bold text-sm text-[#0A192F]">${m.full_name}</h3>
+            <p class="text-xs text-blue-700 font-medium">${m.role_title}</p>
+          </div>
+          <p class="text-[11px] text-slate-500">${m.bio || ''}</p>
+        </div>`).join('') : '<p class="text-sm text-slate-500">Belum ada data struktur.</p>';
+
+      document.getElementById('announcements-list').innerHTML = (annRes.data || []).length ? annRes.data.map(a => `
+        <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+          <h4 class="font-bold text-sm text-[#0A192F]">${a.title}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${a.content}</p>
+        </div>`).join('') : '<p class="text-sm text-slate-500">Belum ada pengumuman.</p>';
+
+      document.getElementById('partners-grid').innerHTML = (partRes.data || []).length ? (partRes.data || []).map(p => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-blue-600 transition shadow-sm">
+          <div class="flex items-start gap-4">
+            <img src="${p.logo_url || 'https://placehold.co/100/0A192F/ffffff?text=P'}" alt="${p.name}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0" />
+            <div class="min-w-0">
+              <h3 class="font-bold text-sm text-[#0A192F] truncate">${p.name}</h3>
+              <span class="inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${p.category || 'Company'}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${p.description || 'Mitra resmi SkyTechnology Company.'}</p>
+          ${p.website_url ? `<a href="${p.website_url}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline">Kunjungi Website <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : ''}
+        </div>`).join('') : '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-sm text-slate-500 col-span-full">Belum ada mitra resmi terdaftar.</div>';
+
+      if (footerRes.data) {
+        const f = footerRes.data;
+        if (f.bg_color) document.getElementById('site-footer').style.backgroundColor = f.bg_color;
+        if (f.description) document.getElementById('footer-desc').textContent = f.description;
+        if (f.copyright_text) document.getElementById('footer-copy').textContent = f.copyright_text;
+        if (f.discord_url) document.getElementById('footer-discord-btn').href = f.discord_url;
+      }
+
+      document.getElementById('published-canvas-layer').innerHTML = (canvasRes.data || []).map(c =>
+        c.element_type === 'image'
+          ? `<img src="${c.content}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.width}px;opacity:${c.opacity};z-index:${c.z_index};" />`
+          : `<div style="position:absolute;left:${c.x}px;top:${c.y}px;opacity:${c.opacity};z-index:${c.z_index};color:${c.styles?.color || '#fff'};font-size:${c.styles?.fontSize || '16px'};">${c.content}</div>`
+      ).join('');
+    }
+
+    function renderProductsGrid() {
+      const likes = getLikesMap();
+      const reviews = getReviewsMap();
+      document.getElementById('products-grid').innerHTML = activeProductList.map(p => {
+        const likeCount = likes[p.id] || 0;
+        const pRevs = reviews[p.id] || [];
+        const avg = pRevs.length ? (pRevs.reduce((a, b) => a + Number(b.rating), 0) / pRevs.length).toFixed(1) : 'Baru';
+        return `
+        <article onclick="openProductDetail('${p.id}')" class="cursor-pointer bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col hover:border-blue-600 transition shadow-sm hover:shadow-md">
+          ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}" class="w-full h-44 object-cover" loading="lazy" />` : ''}
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Gratis • Tanpa Biaya</span>
+                <span class="text-[11px] font-medium text-amber-600"><i class="fa-solid fa-star"></i> ${avg}</span>
+              </div>
+              <h3 class="font-bold text-[#0A192F] text-lg">${p.name}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${p.short_description || ''}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
+              <button type="button" onclick="startOrder('${p.id}', event)" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold">Order — Gratis tanpa biaya sepersenpun</button>
+              <button type="button" onclick="toggleLikeProduct('${p.id}', event)" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-heart text-rose-500"></i> <span>${likeCount}</span>
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function toggleLikeProduct(id, event) {
+      if (event) event.stopPropagation();
+      const likes = getLikesMap();
+      likes[id] = (likes[id] || 0) + 1;
+      setLikesMap(likes);
+      renderProductsGrid();
+      if (activeProductId === id) {
+        document.getElementById('pd-like-count').textContent = likes[id];
+      }
+      toast('Terima kasih sudah menyukai produk ini!', 'success');
+    }
+
+    function openProductDetail(id) {
+      const p = activeProductList.find(x => x.id === id);
+      if (!p) return;
+      activeProductId = id;
+      const likes = getLikesMap();
+      document.getElementById('pd-name').textContent = p.name;
+      document.getElementById('pd-desc').textContent = p.full_description || p.short_description || '';
+      document.getElementById('pd-features').innerHTML = (p.features || []).map(f => `<li>${f}</li>`).join('');
+      document.getElementById('pd-commands').innerHTML = (p.commands || []).map(c => `<li>${c}</li>`).join('');
+      document.getElementById('pd-order-btn').onclick = (e) => startOrder(id, e);
+      document.getElementById('pd-like-count').textContent = likes[id] || 0;
+      document.getElementById('pd-like-btn').onclick = (e) => toggleLikeProduct(id, e);
+      renderProductReviews(id);
+      document.getElementById('product-detail-modal').classList.remove('hidden');
+    }
+
+    function closeProductDetail() {
+      document.getElementById('product-detail-modal').classList.add('hidden');
+      activeProductId = null;
+    }
+
+    function renderProductReviews(id) {
+      const reviews = (getReviewsMap()[id]) || [];
+      const container = document.getElementById('pd-reviews-list');
+      container.innerHTML = reviews.length ? reviews.map(r => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#0A192F]">${r.author}</span>
+            <span class="text-amber-500">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5 - Number(r.rating))}</span>
+          </div>
+          <p class="text-xs text-slate-600">${r.comment}</p>
+          ${r.reply ? `<div class="mt-2 p-2.5 rounded-lg bg-blue-50 border border-blue-100 text-[11px] text-blue-900"><b>Admin SkyTechnology:</b> ${r.reply}</div>` : ''}
+        </div>`).join('') : '<p class="text-xs text-slate-400">Belum ada ulasan untuk produk ini.</p>';
+    }
+
+    async function submitProductReview(e) {
+      e.preventDefault();
+      if (!activeProductId) return;
+      const author = document.getElementById('rev-author').value.trim();
+      const rating = Number(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value.trim();
+      const map = getReviewsMap();
+      if (!map[activeProductId]) map[activeProductId] = [];
+      map[activeProductId].unshift({ id: Date.now().toString(), author, rating, comment, reply: '' });
+      setReviewsMap(map);
+      await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      e.target.reset();
+      renderProductReviews(activeProductId);
+      renderProductsGrid();
+      toast('Ulasan Anda berhasil dikirim!', 'success');
+    }
+
+    function initRealtime() {
+      sb.channel('public-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'company_structure' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'partnerships' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'website_settings' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'footer_settings' }, loadAllPublicData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'canvas_elements' }, loadAllPublicData)
+        .subscribe();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      updateAuthButton();
+      updateWibGreeting();
+      const ceoWidget = document.getElementById('ceo-floating-widget');
+      if (ceoWidget) ceoWidget.classList.remove('hidden');
+      initThreeCeoWidget();
+      await loadAllPublicData();
+      initRealtime();
+      showPageLoading(3000);
+    });
+  </script>
 </body>
 </html>
