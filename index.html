@@ -151,7 +151,7 @@
 
     <!-- PAGE: HOME -->
     <div id="page-home" class="page-view flex-1 flex flex-col">
-      <section class="relative bg-[#0A192F] text-white py-24 lg:py-32 overflow-hidden flex-1 flex items-center">
+      <section class="relative bg-[#0A192F] text-white py-24 lg:py-32 overflow-hidden flex-1 flex items-center" style="perspective: 900px;">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10 w-full">
           <div class="lg:col-span-7 space-y-6">
             <h1 class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
@@ -186,7 +186,7 @@
             </div>
           </div>
         </div>
-        <div id="published-canvas-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+        <div id="published-canvas-layer" class="pointer-events-none absolute inset-0 overflow-hidden" style="perspective: 900px;"></div>
       </section>
 
       <section class="py-20 bg-white">
@@ -359,7 +359,7 @@
       </div>
     </div>
 
-    <!-- PAGE: REQUEST PARTNERSHIP (FULL-PAGE TAB) -->
+    <!-- PAGE: REQUEST PARTNERSHIP -->
     <div id="page-request-partnership" class="page-view hidden py-16 bg-slate-50 flex-1">
       <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-8">
         <div class="flex items-center justify-between">
@@ -506,34 +506,6 @@
 
   </main>
 
-  <!-- REQUEST PARTNERSHIP MODAL -->
-  <div id="partnership-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 relative shadow-2xl">
-      <button type="button" onclick="closePartnershipModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div>
-        <h2 class="text-xl font-bold text-[#0A192F]">Request Partnership</h2>
-        <p class="text-xs text-slate-500 mt-1">Ajukan kerja sama bersama SkyTechnology Company. Pengajuan akan masuk ke Admin Dashboard.</p>
-      </div>
-      <form onsubmit="submitPartnershipRequest(event)" class="space-y-3.5">
-        <input id="req-pt-name" type="text" required placeholder="Nama Lengkap" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
-        <input id="req-pt-email" type="email" required placeholder="Email" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
-        <input id="req-pt-discord" type="text" required placeholder="Username Discord" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
-        <input id="req-pt-company" type="text" required placeholder="Nama Company / Community" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600" />
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Business Type</label>
-          <select id="req-pt-type" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs bg-white focus:outline-none focus:border-blue-600">
-            <option value="Company">Company</option>
-            <option value="Community">Community</option>
-          </select>
-        </div>
-        <textarea id="req-pt-reason" rows="3" required placeholder="Penjelasan kenapa ingin partnership bersama SkyTechnology Company..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-blue-600"></textarea>
-        <button type="submit" class="glass-btn w-full py-3 rounded-xl text-xs font-semibold">Kirim Request Partnership</button>
-      </form>
-    </div>
-  </div>
-
   <!-- PRODUCT DETAIL & RATING MODAL -->
   <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 relative shadow-2xl">
@@ -608,7 +580,7 @@
     </div>
   </footer>
 
-  <!-- FLOATING CEO 3D CHARACTER WIDGET (VISIBLE ON NON-LOGIN TABS) -->
+  <!-- FLOATING CEO 3D CHARACTER WIDGET -->
   <div id="ceo-floating-widget" class="hidden fixed bottom-4 right-4 z-30 flex flex-col items-end pointer-events-none">
     <div class="mb-1.5 bg-white border border-slate-200 text-[#0A192F] px-3 py-1.5 rounded-2xl rounded-br-sm shadow-lg text-[11px] font-bold flex items-center gap-1.5 pointer-events-auto">
       <i class="fa-solid fa-comment-dots text-blue-600"></i>
@@ -711,12 +683,6 @@
       if (!e.target.closest('.mega-group')) closeAllDropdowns();
     });
 
-    function openPartnershipModal() {
-      document.getElementById('partnership-modal').classList.remove('hidden');
-    }
-    function closePartnershipModal() {
-      document.getElementById('partnership-modal').classList.add('hidden');
-    }
     async function submitPartnershipRequest(e) {
       e.preventDefault();
       const req = {
@@ -808,7 +774,7 @@
       })();
     }
 
-    function showPageLoading(duration = 3000, onComplete) {
+    function showPageLoading(duration = 1200, onComplete) {
       const screen = document.getElementById('loading-screen');
       const bar = document.getElementById('loading-progress');
       if (!screen) {
@@ -868,7 +834,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
       if (skipLoader) applyPage();
-      else showPageLoading(3000, applyPage);
+      else showPageLoading(1000, applyPage);
     }
 
     function updateWibGreeting() {
@@ -1353,11 +1319,13 @@
         if (f.discord_url) document.getElementById('footer-discord-btn').href = f.discord_url;
       }
 
-      document.getElementById('published-canvas-layer').innerHTML = (canvasRes.data || []).map(c =>
-        c.element_type === 'image'
-          ? `<img src="${c.content}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.width}px;opacity:${c.opacity};z-index:${c.z_index};" />`
-          : `<div style="position:absolute;left:${c.x}px;top:${c.y}px;opacity:${c.opacity};z-index:${c.z_index};color:${c.styles?.color || '#fff'};font-size:${c.styles?.fontSize || '16px'};">${c.content}</div>`
-      ).join('');
+      document.getElementById('published-canvas-layer').innerHTML = (canvasRes.data || []).map(c => {
+        const s = c.styles || {};
+        const transform = `rotateX(${Number(s.rotateX || 0)}deg) rotateY(${Number(s.rotateY || 0)}deg) rotateZ(${Number(s.rotateZ || 0)}deg)`;
+        return c.element_type === 'image'
+          ? `<img src="${c.content}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.width || 180}px;opacity:${c.opacity ?? 1};z-index:${c.z_index || 1};transform:${transform};" />`
+          : `<div style="position:absolute;left:${c.x}px;top:${c.y}px;opacity:${c.opacity ?? 1};z-index:${c.z_index || 1};color:${s.color || '#fff'};font-size:${s.fontSize || '16px'};transform:${transform};">${c.content}</div>`;
+      }).join('');
     }
 
     function renderProductsGrid() {
@@ -1477,7 +1445,7 @@
       initThreeCeoWidget();
       await loadAllPublicData();
       initRealtime();
-      showPageLoading(3000);
+      showPageLoading(1000);
     });
   </script>
 </body>
