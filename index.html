@@ -146,7 +146,7 @@
     </div>
   </header>
 
-  <!-- MAIN CONTENT: EVERY TAB IS A SEPARATE FULL-PAGE VIEW -->
+  <!-- MAIN CONTENT -->
   <main class="flex-1 flex flex-col">
 
     <!-- PAGE: HOME -->
@@ -359,7 +359,7 @@
       </div>
     </div>
 
-    <!-- PAGE: REQUEST PARTNERSHIP -->
+    <!-- PAGE: REQUEST PARTNERSHIP (FULL-PAGE TAB) -->
     <div id="page-request-partnership" class="page-view hidden py-16 bg-slate-50 flex-1">
       <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-8">
         <div class="flex items-center justify-between">
@@ -649,11 +649,8 @@
     let loadingTimer = null;
     let discordLinks = { company: 'https://bit.ly/STCo', management: 'https://bit.ly/STCo' };
     let allOrders = [];
-
-    const getLikesMap = () => JSON.parse(localStorage.getItem('sky_product_likes') || '{}');
-    const setLikesMap = (map) => localStorage.setItem('sky_product_likes', JSON.stringify(map));
-    const getReviewsMap = () => JSON.parse(localStorage.getItem('sky_product_reviews') || '{}');
-    const setReviewsMap = (map) => localStorage.setItem('sky_product_reviews', JSON.stringify(map));
+    let productLikesMap = {};
+    let productReviewsMap = {};
 
     const toast = (msg, type = 'info') => {
       const el = document.createElement('div');
@@ -834,7 +831,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
       if (skipLoader) applyPage();
-      else showPageLoading(1000, applyPage);
+      else showPageLoading(600, applyPage);
     }
 
     function updateWibGreeting() {
@@ -1162,7 +1159,8 @@
         created_at: new Date().toISOString()
       };
       allOrders.unshift(newOrder);
-      await sb.from('website_settings').upsert({ key: 'orders', value: allOrders });
+      const { error } = await sb.from('website_settings').upsert({ key: 'orders', value: allOrders });
+      if (error) return toast('Gagal mengirim order: ' + error.message, 'error');
       e.target.reset();
       toast('Order berhasil dikirim! Pesanan Anda masuk ke Under Review.', 'success');
       navigateTo('under-review');
@@ -1259,8 +1257,11 @@
         if (row.key === 'orders' && Array.isArray(row.value)) {
           allOrders = row.value;
         }
-        if (row.key === 'product_reviews' && row.value) {
-          setReviewsMap(row.value);
+        if (row.key === 'product_likes' && row.value && typeof row.value === 'object') {
+          productLikesMap = row.value;
+        }
+        if (row.key === 'product_reviews' && row.value && typeof row.value === 'object') {
+          productReviewsMap = row.value;
         }
       });
 
@@ -1273,6 +1274,10 @@
         : [...DEFAULT_PRODUCTS];
 
       renderProductsGrid();
+      if (activeProductId) {
+        document.getElementById('pd-like-count').textContent = productLikesMap[activeProductId] || 0;
+        renderProductReviews(activeProductId);
+      }
       renderOrderPages();
 
       document.getElementById('services-grid').innerHTML = (servicesRes.data || []).length ? servicesRes.data.map(s => `
@@ -1323,17 +1328,15 @@
         const s = c.styles || {};
         const transform = `rotateX(${Number(s.rotateX || 0)}deg) rotateY(${Number(s.rotateY || 0)}deg) rotateZ(${Number(s.rotateZ || 0)}deg)`;
         return c.element_type === 'image'
-          ? `<img src="${c.content}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.width || 180}px;opacity:${c.opacity ?? 1};z-index:${c.z_index || 1};transform:${transform};" />`
-          : `<div style="position:absolute;left:${c.x}px;top:${c.y}px;opacity:${c.opacity ?? 1};z-index:${c.z_index || 1};color:${s.color || '#fff'};font-size:${s.fontSize || '16px'};transform:${transform};">${c.content}</div>`;
+          ? `<img src="${c.content}" style="position:absolute;left:${c.x}px;top:${c.y}px;width:${c.width}px;opacity:${c.opacity};z-index:${c.z_index};transform:${transform};" />`
+          : `<div style="position:absolute;left:${c.x}px;top:${c.y}px;opacity:${c.opacity};z-index:${c.z_index};color:${s.color || '#fff'};font-size:${s.fontSize || '18px'};transform:${transform};">${c.content}</div>`;
       }).join('');
     }
 
     function renderProductsGrid() {
-      const likes = getLikesMap();
-      const reviews = getReviewsMap();
       document.getElementById('products-grid').innerHTML = activeProductList.map(p => {
-        const likeCount = likes[p.id] || 0;
-        const pRevs = reviews[p.id] || [];
+        const likeCount = productLikesMap[p.id] || 0;
+        const pRevs = productReviewsMap[p.id] || [];
         const avg = pRevs.length ? (pRevs.reduce((a, b) => a + Number(b.rating), 0) / pRevs.length).toFixed(1) : 'Baru';
         return `
         <article onclick="openProductDetail('${p.id}')" class="cursor-pointer bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col hover:border-blue-600 transition shadow-sm hover:shadow-md">
@@ -1358,15 +1361,16 @@
       }).join('');
     }
 
-    function toggleLikeProduct(id, event) {
+    async function toggleLikeProduct(id, event) {
       if (event) event.stopPropagation();
-      const likes = getLikesMap();
-      likes[id] = (likes[id] || 0) + 1;
-      setLikesMap(likes);
+      const newCount = (productLikesMap[id] || 0) + 1;
+      productLikesMap[id] = newCount;
       renderProductsGrid();
       if (activeProductId === id) {
-        document.getElementById('pd-like-count').textContent = likes[id];
+        document.getElementById('pd-like-count').textContent = newCount;
       }
+      const { error } = await sb.from('website_settings').upsert({ key: 'product_likes', value: productLikesMap });
+      if (error) return toast('Gagal menyimpan like: ' + error.message, 'error');
       toast('Terima kasih sudah menyukai produk ini!', 'success');
     }
 
@@ -1374,13 +1378,12 @@
       const p = activeProductList.find(x => x.id === id);
       if (!p) return;
       activeProductId = id;
-      const likes = getLikesMap();
       document.getElementById('pd-name').textContent = p.name;
       document.getElementById('pd-desc').textContent = p.full_description || p.short_description || '';
       document.getElementById('pd-features').innerHTML = (p.features || []).map(f => `<li>${f}</li>`).join('');
       document.getElementById('pd-commands').innerHTML = (p.commands || []).map(c => `<li>${c}</li>`).join('');
       document.getElementById('pd-order-btn').onclick = (e) => startOrder(id, e);
-      document.getElementById('pd-like-count').textContent = likes[id] || 0;
+      document.getElementById('pd-like-count').textContent = productLikesMap[id] || 0;
       document.getElementById('pd-like-btn').onclick = (e) => toggleLikeProduct(id, e);
       renderProductReviews(id);
       document.getElementById('product-detail-modal').classList.remove('hidden');
@@ -1392,7 +1395,7 @@
     }
 
     function renderProductReviews(id) {
-      const reviews = (getReviewsMap()[id]) || [];
+      const reviews = productReviewsMap[id] || [];
       const container = document.getElementById('pd-reviews-list');
       container.innerHTML = reviews.length ? reviews.map(r => `
         <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
@@ -1411,11 +1414,10 @@
       const author = document.getElementById('rev-author').value.trim();
       const rating = Number(document.getElementById('rev-rating').value);
       const comment = document.getElementById('rev-comment').value.trim();
-      const map = getReviewsMap();
-      if (!map[activeProductId]) map[activeProductId] = [];
-      map[activeProductId].unshift({ id: Date.now().toString(), author, rating, comment, reply: '' });
-      setReviewsMap(map);
-      await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      if (!productReviewsMap[activeProductId]) productReviewsMap[activeProductId] = [];
+      productReviewsMap[activeProductId].unshift({ id: Date.now().toString(), author, rating, comment, reply: '' });
+      const { error } = await sb.from('website_settings').upsert({ key: 'product_reviews', value: productReviewsMap });
+      if (error) return toast('Gagal mengirim ulasan: ' + error.message, 'error');
       e.target.reset();
       renderProductReviews(activeProductId);
       renderProductsGrid();
@@ -1445,7 +1447,7 @@
       initThreeCeoWidget();
       await loadAllPublicData();
       initRealtime();
-      showPageLoading(1000);
+      showPageLoading(1200);
     });
   </script>
 </body>
