@@ -439,7 +439,7 @@
       </div>
     </div>
 
-    <!-- PAGE: FULL-SCREEN SPLIT LOGIN & REGISTER -->
+    <!-- PAGE: FULL-SCREEN SPLIT LOGIN, REGISTER & OTP -->
     <div id="page-login" class="page-view hidden flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-screen">
       <div class="hidden lg:flex bg-[#0A192F] text-white p-10 sm:p-16 flex-col justify-between">
         <div>
@@ -463,10 +463,11 @@
 
       <div class="bg-white p-10 sm:p-16 flex items-center justify-center">
         <div class="w-full max-w-md space-y-6">
+          <!-- LOGIN FORM -->
           <div id="login-form-view" class="space-y-5">
             <div>
               <h2 class="text-2xl font-bold text-[#0A192F]">Masuk Akun</h2>
-              <p class="text-xs text-slate-500 mt-1">Masukkan email dan password Anda untuk melanjutkan.</p>
+              <p class="text-xs text-slate-500 mt-1">Masukkan email dan password Anda untuk menerima kode OTP login.</p>
             </div>
             <form onsubmit="handleLogin(event)" class="space-y-4">
               <input id="login-email" type="email" required oninput="resetLoginMascot()" placeholder="Email" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
@@ -474,13 +475,49 @@
               <label class="flex items-center gap-2 text-xs text-slate-600">
                 <input id="login-remember" type="checkbox" checked class="rounded border-slate-300" /> Remember Me
               </label>
-              <button type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Login</button>
+              <button id="login-submit-btn" type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Login &amp; Kirim OTP</button>
             </form>
             <p class="text-xs text-slate-500 text-center">
               Belum mempunyai akun? <button type="button" onclick="switchAuthView('register')" class="text-blue-700 font-semibold hover:underline">Daftar sekarang.</button>
             </p>
           </div>
 
+          <!-- OTP VERIFICATION FORM (2 MENIT COUNTDOWN) -->
+          <div id="otp-form-view" class="hidden space-y-5">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-700 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+              </div>
+              <h2 class="text-2xl font-bold text-[#0A192F]">Verifikasi OTP</h2>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Masukkan 6 digit kode OTP yang telah kami kirim ke <b id="otp-email-display" class="text-[#0A192F]"></b>.
+              </p>
+            </div>
+            <form onsubmit="handleVerifyOtp(event)" class="space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+                <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-12 h-12 text-center text-lg font-bold border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition" />
+              </div>
+
+              <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                <span class="text-slate-600 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> Masa aktif kode OTP:</span>
+                <span id="otp-timer-text" class="font-mono font-bold text-blue-700 text-sm">02:00</span>
+              </div>
+
+              <button id="otp-verify-btn" type="submit" class="glass-btn w-full py-3 rounded-xl text-sm font-semibold">Verifikasi &amp; Masuk</button>
+
+              <div class="flex items-center justify-between text-xs pt-1">
+                <button type="button" onclick="cancelOtpLogin()" class="text-slate-500 hover:text-[#0A192F] font-semibold">← Kembali ke Login</button>
+                <button id="otp-resend-btn" type="button" onclick="resendOtpCode()" disabled class="text-blue-700 font-semibold disabled:text-slate-400 disabled:cursor-not-allowed hover:underline">Kirim Ulang OTP</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- REGISTER FORM -->
           <div id="register-form-view" class="hidden space-y-5">
             <div>
               <h2 class="text-2xl font-bold text-[#0A192F]">Daftar Akun Baru</h2>
@@ -652,6 +689,11 @@
     let productLikesMap = {};
     let productReviewsMap = {};
 
+    // OTP State
+    let pendingOtpEmail = '';
+    let otpCountdownInterval = null;
+    let otpSecondsLeft = 120;
+
     const toast = (msg, type = 'info') => {
       const el = document.createElement('div');
       const colors = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-[#0A192F]';
@@ -798,9 +840,58 @@
     function switchAuthView(view) {
       const loginView = document.getElementById('login-form-view');
       const regView = document.getElementById('register-form-view');
+      const otpView = document.getElementById('otp-form-view');
       if (loginView) loginView.classList.toggle('hidden', view !== 'login');
       if (regView) regView.classList.toggle('hidden', view !== 'register');
+      if (otpView) otpView.classList.toggle('hidden', view !== 'otp');
       if (view === 'register') setTimeout(initThreePw, 50);
+    }
+
+    function startOtpCountdown() {
+      if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+      otpSecondsLeft = 120; // 2 menit
+      const timerEl = document.getElementById('otp-timer-text');
+      const resendBtn = document.getElementById('otp-resend-btn');
+      const verifyBtn = document.getElementById('otp-verify-btn');
+      if (resendBtn) resendBtn.disabled = true;
+      if (verifyBtn) verifyBtn.disabled = false;
+
+      const tick = () => {
+        const m = String(Math.floor(otpSecondsLeft / 60)).padStart(2, '0');
+        const s = String(otpSecondsLeft % 60).padStart(2, '0');
+        if (timerEl) {
+          timerEl.textContent = `${m}:${s}`;
+          timerEl.className = otpSecondsLeft <= 30
+            ? 'font-mono font-bold text-red-600 text-sm'
+            : 'font-mono font-bold text-blue-700 text-sm';
+        }
+        if (otpSecondsLeft <= 0) {
+          clearInterval(otpCountdownInterval);
+          if (timerEl) timerEl.textContent = 'Kedaluwarsa';
+          if (resendBtn) resendBtn.disabled = false;
+          if (verifyBtn) verifyBtn.disabled = true;
+          return;
+        }
+        otpSecondsLeft--;
+      };
+      tick();
+      otpCountdownInterval = setInterval(tick, 1000);
+    }
+
+    function setupOtpInputs() {
+      const inputs = Array.from(document.querySelectorAll('.otp-digit'));
+      inputs.forEach((inp, idx) => {
+        inp.value = '';
+        inp.oninput = (e) => {
+          const val = e.target.value.replace(/\D/g, '');
+          e.target.value = val.slice(0, 1);
+          if (val && idx < inputs.length - 1) inputs[idx + 1].focus();
+        };
+        inp.onkeydown = (e) => {
+          if (e.key === 'Backspace' && !inp.value && idx > 0) inputs[idx - 1].focus();
+        };
+      });
+      if (inputs[0]) inputs[0].focus();
     }
 
     function navigateTo(page, skipLoader = false) {
@@ -1055,15 +1146,57 @@
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const btn = document.getElementById('login-submit-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa akun...'; }
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Login & Kirim OTP'; }
         setLoginMascotSad(error.message || 'email atau password salah!');
         return toast(error.message, 'error');
       }
+
+      // Sign out sementara sampai OTP diverifikasi
+      await sb.auth.signOut();
+      const { error: otpErr } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      if (btn) { btn.disabled = false; btn.textContent = 'Login & Kirim OTP'; }
+      if (otpErr) return toast('Gagal mengirim OTP: ' + otpErr.message, 'error');
+
+      pendingOtpEmail = email;
+      document.getElementById('otp-email-display').textContent = email;
       resetLoginMascot();
+      switchAuthView('otp');
+      setupOtpInputs();
+      startOtpCountdown();
+      toast('Kode OTP 6 digit telah dikirim ke email Anda!', 'success');
+    }
+
+    async function resendOtpCode() {
+      if (!pendingOtpEmail) return;
+      const { error } = await sb.auth.signInWithOtp({ email: pendingOtpEmail, options: { shouldCreateUser: false } });
+      if (error) return toast('Gagal mengirim ulang OTP: ' + error.message, 'error');
+      setupOtpInputs();
+      startOtpCountdown();
+      toast('Kode OTP baru telah dikirim!', 'success');
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      if (otpSecondsLeft <= 0) return toast('Kode OTP sudah kedaluwarsa. Silakan kirim ulang.', 'error');
+      const token = Array.from(document.querySelectorAll('.otp-digit')).map(i => i.value.trim()).join('');
+      if (token.length !== 6) return toast('Masukkan 6 digit kode OTP secara lengkap.', 'error');
+
+      const { data, error } = await sb.auth.verifyOtp({ email: pendingOtpEmail, token, type: 'email' });
+      if (error) {
+        setLoginMascotSad('kode OTP salah!');
+        return toast('Kode OTP salah atau tidak valid.', 'error');
+      }
+
+      if (otpCountdownInterval) clearInterval(otpCountdownInterval);
       currentUser = data.user;
-      toast('Login berhasil!', 'success');
+      resetLoginMascot();
       updateAuthButton();
+      toast('Verifikasi OTP berhasil! Selamat datang.', 'success');
       if (pendingOrderProductId) {
         const pid = pendingOrderProductId;
         pendingOrderProductId = null;
@@ -1071,6 +1204,12 @@
       } else {
         navigateTo('home');
       }
+    }
+
+    function cancelOtpLogin() {
+      if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+      pendingOtpEmail = '';
+      switchAuthView('login');
     }
 
     async function handleRegister(e) {
