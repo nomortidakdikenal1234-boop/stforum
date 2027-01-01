@@ -1447,6 +1447,25 @@
       initThreeCeoWidget();
       await loadAllPublicData();
       initRealtime();
+
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      if (hash.includes('type=signup') || hash.includes('type=email') || hash.includes('access_token=') || search.includes('type=signup')) {
+        const { data: sess } = await sb.auth.getSession();
+        if (sess?.session?.user) {
+          currentUser = sess.session.user;
+          updateAuthButton();
+          navigateTo('home', true);
+          toast('Email berhasil diverifikasi! Anda sudah otomatis masuk.', 'success');
+        } else {
+          navigateTo('login', true);
+          switchAuthView('login');
+          toast('Email berhasil diverifikasi! Silakan login ke akun Anda.', 'success');
+        }
+        history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+
       showPageLoading(1200);
     });
   </script>
